@@ -432,7 +432,7 @@ specifiers = ["latest"]
 
 [[tools."npm:cf"]]
 version = "0.15.0"
-aube = { path = "locks/npm-cf/0.15.0", digest = "sha256:847e62fcc35f151ec91fd5e09889b678888c12dbc39478d6ea2fde9c87db1330" }
+aube = { path = "locks/npm-cf/0.15.0", digest = "sha256:160499ccee77296b62680cc9fe9f3c533b326f0fff7842866fdff3975d9dd993" }
 backend = "npm:cf"
 specifiers = ["latest"]
 
@@ -450,7 +450,7 @@ specifiers = ["latest"]
 
 [[tools."npm:vscode-langservers-extracted"]]
 version = "4.10.0"
-aube = { path = "locks/npm-vscode-langservers-extracted/4.10.0", digest = "sha256:cfcde76c1138b72ec42fbaa9ffa06cc0e4a64bb3343ae5399e3a54d8b9a15de6" }
+aube = { path = "locks/npm-vscode-langservers-extracted/4.10.0", digest = "sha256:8c37c53ce46961037a4464ce307c15cfe5bd44479ea3b082d3412c0a27b760da" }
 backend = "npm:vscode-langservers-extracted"
 specifiers = ["latest"]
 
