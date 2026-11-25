@@ -10,7 +10,6 @@ fish_add_path -P "$HOME/.local/bin"
 fish_add_path -P "$HOME/.opencode/bin"
 fish_add_path -P "$HOME/.grok/bin"
 
-# Regenerates the cached init script when the tool's binary is newer than it.
 function source_init_cache
     set -l bin (command -s $argv[1]); or return
     set -l cache "$HOME/.cache/fish/init-$argv[1].fish"

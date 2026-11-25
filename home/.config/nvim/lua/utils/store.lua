@@ -7,7 +7,6 @@ local function path(name)
     return vim.fs.joinpath(vim.fn.stdpath 'data', name .. '.json')
 end
 
---- Read `<data>/<name>.json`. Returns an empty table if it's missing or invalid.
 ---@param name string
 ---@return table
 function M.read(name)
@@ -29,7 +28,6 @@ function M.write(name, data)
     file:close()
 end
 
---- Read the table, let `fn` change it in place, then write it back.
 ---@param name string
 ---@param fn fun(data: table)
 function M.update(name, fn)

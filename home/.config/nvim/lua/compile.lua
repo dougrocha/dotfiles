@@ -1,13 +1,7 @@
--- Run a shell command in a terminal split, emacs compile-mode style.
--- The command runs from the project root and is remembered for that project.
--- When it exits, its output is parsed into the quickfix list.
-
 local default_commands = {
     rust = 'cargo run',
 }
 
--- Extra error formats on top of 'errorformat':
--- rust's `--> file:line:col` and odin's `file(line:col) message`.
 local efm = table.concat({
     '%\\s%#--> %f:%l:%c',
     '%f(%l:%c) %m',
@@ -64,7 +58,6 @@ end
 
 local function open_quickfix(run)
     set_quickfix(run)
-    -- Another command may have made a different quickfix list current.
     local target = vim.fn.getqflist({ id = run.qf_id, nr = 0 }).nr
     local current = vim.fn.getqflist({ nr = 0 }).nr
     if target < current then

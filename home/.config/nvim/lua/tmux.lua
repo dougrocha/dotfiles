@@ -1,5 +1,3 @@
--- The tmux side comes from the vim-tmux-navigator TPM plugin.
-
 local tmux_dirs = { h = 'L', j = 'D', k = 'U', l = 'R' }
 local names = { h = 'left', j = 'down', k = 'up', l = 'right' }
 

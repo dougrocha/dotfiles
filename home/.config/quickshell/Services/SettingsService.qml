@@ -17,9 +17,6 @@ Singleton {
     property alias audio: audioSettings
     property alias notificationRules: adapter.notificationRules
 
-    // Exact sender app names: { "Example": { mute: true, timeoutMs: 8000,
-    // hide: false, allowDuringDnd: false } }. Mute keeps history; hide discards.
-    // timeoutMs: 0 keeps a card until dismissed; omit it for the default timeout.
     function notificationRule(appName: string): var {
         return Object.prototype.hasOwnProperty.call(root.notificationRules, appName) ? root.notificationRules[appName] ?? {} : {};
     }

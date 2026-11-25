@@ -81,7 +81,6 @@ statusline_groups = vim.tbl_extend('error', statusline_groups, {
     StatuslineTitle = { fg = colors.bright_white, bg = colors.transparent_black, bold = true },
 })
 
--- Syntax
 ---@type table<string, vim.api.keyset.highlight>
 local builtins = {
     Boolean = { fg = colors.cyan },
@@ -149,7 +148,6 @@ local builtins = {
     WildMenu = { fg = colors.transparent_black, bg = colors.white },
 }
 
--- Treesitter
 ---@type table<string, vim.api.keyset.highlight>
 local treesitter = {
     ['@annotation'] = { fg = colors.yellow },
@@ -208,7 +206,6 @@ local treesitter = {
     ['@variable.parameter'] = { fg = colors.orange },
 }
 
--- LSP
 ---@type table<string, vim.api.keyset.highlight>
 local lsp = {
     DiagnosticDeprecated = { strikethrough = true, fg = colors.fg },
@@ -238,7 +235,6 @@ local lsp = {
     LspSignatureActiveParameter = { bold = true, underline = true, sp = colors.fg },
 }
 
--- Blink completions
 ---@type table<string, vim.api.keyset.highlight>
 local blink = {
     BlinkCmpKindClass = { link = '@type' },
@@ -273,7 +269,6 @@ local blink = {
     BlinkCmpMenuBorder = { bg = colors.bg },
 }
 
--- Winbar
 ---@type table<string, vim.api.keyset.highlight>
 local winbar = {
     WinBar = { fg = colors.fg, bg = colors.transparent_black },
@@ -283,7 +278,6 @@ local winbar = {
 }
 
 local extras = {
-    -- Diffs
     DiffAdd = { fg = colors.green, bg = colors.transparent_green },
     DiffChange = { fg = colors.white, bg = colors.transparent_yellow },
     DiffDelete = { fg = colors.red, bg = colors.transparent_red },
@@ -293,7 +287,6 @@ local extras = {
     diffAdded = { fg = colors.bright_green, bold = true },
     diffChanged = { fg = colors.bright_yellow, bold = true },
     diffRemoved = { fg = colors.bright_red, bold = true },
-    -- Fzf-lua
     FzfLuaBorder = { fg = colors.comment },
     FzfLuaHeaderBind = { fg = colors.lavender },
     FzfLuaHeaderText = { fg = colors.pink },
@@ -301,7 +294,6 @@ local extras = {
     FzfLuaLiveSym = { fg = colors.fuchsia },
     FzfLuaPreviewTitle = { fg = colors.fg },
     FzfLuaSearch = { bg = colors.transparent_red },
-    -- Gitsigns
     GitSignsAdd = { fg = colors.bright_green },
     GitSignsChange = { fg = colors.cyan },
     GitSignsCurrentLineBlame = { fg = colors.lavender },
@@ -309,11 +301,8 @@ local extras = {
     GitSignsStagedAdd = { fg = colors.orange },
     GitSignsStagedChange = { fg = colors.orange },
     GitSignsStagedDelete = { fg = colors.orange },
-    -- Links
     HighlightUrl = { underline = true, fg = colors.neon_cyan, sp = colors.neon_cyan },
-    -- Quickfix Window
     QuickFixLine = { italic = true, bg = colors.transparent_red },
-    -- Command line
     MoreMsg = { fg = colors.bright_white, bold = true },
     MsgArea = { fg = colors.cyan },
     MsgSeparator = { fg = colors.lilac },

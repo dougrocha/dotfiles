@@ -1,5 +1,4 @@
 #!/bin/bash
-# Format QML files in the QuickShell project: the given files, or all of them
 
 QMLFORMAT="/usr/lib/qt6/bin/qmlformat"
 

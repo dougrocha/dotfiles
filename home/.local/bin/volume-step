@@ -1,6 +1,5 @@
 #!/bin/bash
 
-# Step the default sink volume by 2%, snapping to an even percentage
 direction=$1
 current=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d", $2 * 100 + 0.5}')
 

@@ -18,7 +18,6 @@ local langs = {
     'typescript',
 }
 
--- Slang's indents query inherits from hlsl, which has none, so cindent works better.
 local no_ts_indent = { shaderslang = true }
 
 add {

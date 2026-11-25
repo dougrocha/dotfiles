@@ -1,5 +1,4 @@
 #!/bin/bash
-# latest-file <dir> <name-glob> [find options]: print the newest matching file.
 
 dir="$1" pattern="$2"
 shift 2

@@ -1,6 +1,5 @@
 local add = require('pack').add
 
--- mini.nvim core utilities
 add {
     {
         'nvim-mini/mini.nvim',
@@ -32,7 +31,6 @@ add {
     },
 }
 
--- mini.clue, which-key style hints
 add {
     {
         'nvim-mini/mini.nvim',
@@ -110,7 +108,6 @@ add {
     },
 }
 
--- mini.files, file explorer
 local map_split = function(buf_id, lhs, direction)
     local rhs = function()
         local cur_target = MiniFiles.get_explorer_state().target_window
@@ -128,7 +125,6 @@ local map_split = function(buf_id, lhs, direction)
         MiniFiles.go_in { close_on_file = true }
     end
 
-    -- A `desc` adds the mapping to the `show_help` entries
     local desc = 'Split ' .. direction
     vim.keymap.set('n', lhs, rhs, { buffer = buf_id, desc = desc })
 end
@@ -189,7 +185,6 @@ add {
     },
 }
 
--- mini.ai, text objects
 add {
     { 'nvim-treesitter/nvim-treesitter-textobjects', setup = false },
 }
@@ -215,7 +210,6 @@ add {
     },
 }
 
--- mini.snippets
 add {
     {
         'nvim-mini/mini.nvim',

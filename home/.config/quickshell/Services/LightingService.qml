@@ -16,8 +16,6 @@ Singleton {
     property bool _failed: false
     property bool _started: false
 
-    // set-lighting rolls the saved state back when applying fails, so after a
-    // failure shownOn is the old state and toggling retries the new one.
     function toggle(): void {
         root._wanted = root.shownOn ? "off" : "on";
         root._reconcile();

@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# set-kraken-image [image-path]
-#
-# Crops the image to square and makes it the current Kraken LCD image.
-# With no argument, re-applies the current one.
-# The crop matters because liquidctl stretches whatever it is given to the
-# LCD's exact resolution, which distorts anything non-square.
 
 set -euo pipefail
 

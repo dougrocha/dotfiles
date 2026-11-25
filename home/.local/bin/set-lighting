@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
-# set-lighting [on|off]
-#
-# Switches the case lighting between two profiles and remembers the choice
-# for boot. With no argument, re-applies the remembered profile.
-# The choice is saved before applying, since the apply scripts read it. If
-# applying fails, the previous choice is restored and re-applied.
 
 set -euo pipefail
 
-# ~/.local/bin links here from the repo, so fall back to the link's target.
 dotfiles_dir="${DOTFILES_DIR:-$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd)}"
 systemd_dir="$dotfiles_dir/default/systemd"
 # shellcheck source=SCRIPTDIR/../../../default/lighting/lighting.sh
@@ -17,7 +10,6 @@ source "$dotfiles_dir/default/lighting/lighting.sh"
 mkdir -p "$lighting_state_dir"
 lighting_lock
 
-# Write then rename, so a reader never sees an empty file.
 save_state() {
     printf '%s\n' "$1" >"$lighting_state_file.tmp"
     mv -f "$lighting_state_file.tmp" "$lighting_state_file"

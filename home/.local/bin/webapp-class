@@ -1,6 +1,5 @@
 #!/bin/bash
 
-# Print the window class Chromium gives a web app launched with --app=URL.
 # Chromium canonicalizes the URL first, so this only matches for ASCII hosts and
 # paths that need no percent-encoding.
 

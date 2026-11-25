@@ -23,7 +23,6 @@ local function on_attach(client, bufnr)
     end
     if client:supports_method 'textDocument/codeAction' then
         keymap('gra', function()
-            -- Use "silent" to stop the warning from fzf-lua
             require('fzf-lua').lsp_code_actions { silent = true }
         end, 'vim.lsp.buf.code_action()', { 'n', 'x' })
     end
@@ -81,7 +80,6 @@ local function on_attach(client, bufnr)
     end
 end
 
--- Update mappings when registering dynamic capabilities.
 local register_capability = vim.lsp.handlers['client/registerCapability']
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.lsp.handlers['client/registerCapability'] = function(err, res, ctx)

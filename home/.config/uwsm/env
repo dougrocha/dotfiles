@@ -1,4 +1,3 @@
-# NVIDIA-only; these break VA-API on Intel/AMD.
 if [[ -e /proc/driver/nvidia ]]; then
   export NVD_BACKEND=direct
   export LIBVA_DRIVER_NAME=nvidia

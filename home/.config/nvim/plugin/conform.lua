@@ -16,7 +16,6 @@ add {
                     stdin = true,
                 },
                 prettier = {
-                    -- Only run prettier in projects that have a prettier config.
                     require_cwd = true,
                 },
             },

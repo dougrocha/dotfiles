@@ -25,7 +25,6 @@ vim.api.nvim_create_autocmd('PackChanged', {
         local data = ev.data
         local hook = update_hooks[data.spec.name]
         if hook and (data.kind == 'install' or data.kind == 'update') then
-            -- Make the plugin's code available when it isn't loaded yet.
             vim.opt.runtimepath:append(data.path)
             vim.schedule(hook)
         end
@@ -67,9 +66,6 @@ end
 ---@type table<string, fun(ev?: table)>
 local lazy_modules = {}
 
--- Requiring a deferred plugin's module loads it first, so keymaps can call into it freely.
--- A searcher is used rather than package.preload because the plugin's own files require
--- that module while loading.
 table.insert(package.loaders, 2, function(modname)
     local load = lazy_modules[modname]
     if load then
@@ -77,7 +73,6 @@ table.insert(package.loaders, 2, function(modname)
     end
 end)
 
---- Install the plugin if needed and register triggers instead of loading it.
 ---@param p PluginSpec
 local function defer(p)
     local lazy = p.lazy

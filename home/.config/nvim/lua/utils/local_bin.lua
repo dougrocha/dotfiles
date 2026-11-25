@@ -1,4 +1,3 @@
---- Path to `<root_dir>/node_modules/.bin/<name>` if it is executable, else the bare `name`.
 ---@param root_dir string?
 ---@param name string
 ---@param accept? fun(path: string): boolean Extra check the local binary must pass.
