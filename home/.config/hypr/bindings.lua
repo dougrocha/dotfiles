@@ -21,7 +21,6 @@ local function new_terminal()
     end
 end
 
--- Programs
 bind({ "RETURN" }, new_terminal)
 bind({ "W" }, hl.dsp.window.close())
 bind({ "E" }, hl.dsp.exec_cmd("uwsm-app -- nautilus --new-window \"$(terminal-cwd)\""))
@@ -32,7 +31,6 @@ bind({ "I" }, hl.dsp.exec_cmd("launch-tui kura pick"))
 bind({ "S" }, hl.dsp.workspace.toggle_special("scratchpad"))
 bind({ "SHIFT", "S" }, hl.dsp.window.move({ workspace = "special:scratchpad" }))
 
--- Tiling
 bind({ "P" }, hl.dsp.window.pseudo())
 bind({ "M" }, hl.dsp.layout("togglesplit"))
 bind({ "T" }, hl.dsp.window.float({ action = "toggle" }))
@@ -40,31 +38,25 @@ bind({ "F" }, hl.dsp.exec_cmd("quickshell ipc call desktop toggleFullscreen"))
 bind({ "CTRL", "F" }, hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))
 bind({ "ALT", "F" }, hl.dsp.window.fullscreen({ mode = "maximized" }))
 
--- Join groups
 bind({ "ALT", "H" }, hl.dsp.window.move({ into_group = true, direction = "l" }))
 bind({ "ALT", "J" }, hl.dsp.window.move({ into_group = true, direction = "r" }))
 bind({ "ALT", "K" }, hl.dsp.window.move({ into_group = true, direction = "u" }))
 bind({ "ALT", "L" }, hl.dsp.window.move({ into_group = true, direction = "d" }))
 
--- Window navigation for grouped windows
 bind({ "CTRL", "H" }, hl.dsp.group.prev())
 bind({ "CTRL", "L" }, hl.dsp.group.next())
 
--- Scroll through grouped windows
 bind({ "ALT", "mouse_down" }, hl.dsp.group.next())
 bind({ "ALT", "mouse_up" }, hl.dsp.group.prev())
 
--- Workspace navigation
 bind({ "TAB" }, hl.dsp.focus({ workspace = "previous" }))
 
 bind({ "mouse_down" }, hl.dsp.focus({ workspace = "e+1" }))
 bind({ "mouse_up" }, hl.dsp.focus({ workspace = "e-1" }))
 
--- Move/resize windows with mouse
 bind({ "mouse:272" }, hl.dsp.window.drag(), { mouse = true })
 bind({ "mouse:273" }, hl.dsp.window.resize(), { mouse = true })
 
--- Captures
 bind({ "SHIFT", "P" }, hl.dsp.exec_cmd("screenshot fullscreen"))
 bind({ "CTRL", "S" }, hl.dsp.exec_cmd("screenshot-ui toggleQuick"))
 bind({ "CTRL", "SHIFT", "S" }, hl.dsp.exec_cmd("screenshot-ui"))
@@ -72,22 +64,20 @@ bind({ "SHIFT", "C" }, hl.dsp.exec_cmd("hyprpicker -a"), { description = "Color 
 bind({ "CTRL", "O" }, hl.dsp.exec_cmd("screenshot-ui toggleQuickWith ocr"), { description = "OCR selection to clipboard" })
 bind({ "CTRL", "Q" }, hl.dsp.exec_cmd("screenshot-ui toggleQuickWith capture-qr"), { description = "QR code in selection to clipboard" })
 
--- Screen recording
 bind({ "SHIFT", "R" }, hl.dsp.exec_cmd("save-replay"))
 bind({ "CTRL", "R" }, hl.dsp.exec_cmd("toggle-recording"))
 
--- Dictation
+bind({ "F12" }, hl.dsp.exec_cmd("hdr-toggle"), { description = "Toggle HDR" })
+
 global_bind("F9", hl.dsp.exec_cmd("voxtype record start"), { description = "Push-to-talk dictation" })
 global_bind("F9", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
 bind({ "CTRL", "X" }, hl.dsp.exec_cmd("voxtype record toggle"), { description = "Toggle dictation" })
 
--- Quickshell panels
 bind({ "N" }, hl.dsp.exec_cmd("quickshell ipc call notification-center toggle"))
 bind({ "COMMA" }, hl.dsp.exec_cmd("quickshell ipc call settings-panel toggle"))
 bind({ "PERIOD" }, hl.dsp.exec_cmd("quickshell ipc call music-panel toggle"))
 bind({ "U" }, hl.dsp.exec_cmd("quickshell ipc call top-bar toggle"))
 
--- Copy/paste
 bind({ "C" }, hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" }))
 bind({ "V" }, hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }))
 bind({ "X" }, hl.dsp.send_shortcut({ mods = "CTRL", key = "X" }))
@@ -95,25 +85,21 @@ bind({ "CTRL", "V" }, hl.dsp.exec_cmd("walker -m clipboard"))
 bind({ "CTRL", "E" }, hl.dsp.exec_cmd("walker -m symbols"), { description = "Emoji picker" })
 bind({ "CTRL", "D" }, hl.dsp.exec_cmd("share"), { description = "Share with LocalSend" })
 
--- Focus movement
 bind({ "h" }, hl.dsp.focus({ direction = "l" }))
 bind({ "l" }, hl.dsp.focus({ direction = "r" }))
 bind({ "k" }, hl.dsp.focus({ direction = "u" }))
 bind({ "j" }, hl.dsp.focus({ direction = "d" }))
 
--- Window movement
 bind({ "SHIFT", "h" }, hl.dsp.window.swap({ direction = "l" }))
 bind({ "SHIFT", "l" }, hl.dsp.window.swap({ direction = "r" }))
 bind({ "SHIFT", "k" }, hl.dsp.window.swap({ direction = "u" }))
 bind({ "SHIFT", "j" }, hl.dsp.window.swap({ direction = "d" }))
 
--- Move workspaces between monitors
 bind({ "SHIFT", "ALT", "H" }, hl.dsp.workspace.move({ monitor = "l" }))
 bind({ "SHIFT", "ALT", "L" }, hl.dsp.workspace.move({ monitor = "r" }))
 bind({ "SHIFT", "ALT", "K" }, hl.dsp.workspace.move({ monitor = "u" }))
 bind({ "SHIFT", "ALT", "J" }, hl.dsp.workspace.move({ monitor = "d" }))
 
--- Switch workspaces 1-9 and 10
 for i = 1, 10 do
     local key = "code:" .. tostring(i + 9)
     bind({ key }, hl.dsp.focus({ workspace = i }))
@@ -126,7 +112,6 @@ bind({ "SHIFT", "G" }, hl.dsp.window.move({ workspace = "name:gaming" }))
 bind({ "D" }, hl.dsp.workspace.toggle_special("discord"))
 bind({ "SHIFT", "D" }, hl.dsp.window.move({ workspace = "special:discord" }))
 
--- Volume
 global_bind(
     "XF86AudioRaiseVolume",
     hl.dsp.exec_cmd("volume-step up"),
@@ -140,7 +125,6 @@ global_bind(
 global_bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 global_bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
 
--- Media
 global_bind("XF86AudioNext", hl.dsp.exec_cmd("quickshell ipc call music-control next"), { locked = true })
 global_bind("XF86AudioPause", hl.dsp.exec_cmd("quickshell ipc call music-control playpause"), { locked = true })
 global_bind("XF86AudioPlay", hl.dsp.exec_cmd("quickshell ipc call music-control playpause"), { locked = true })

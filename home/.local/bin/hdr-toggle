@@ -1,0 +1,15 @@
+#!/bin/bash
+
+preset=$(hyprctl monitors -j | jq -r '.[] | select(.name == "DP-1") | .colorManagementPreset')
+
+dp1_with() {
+    hyprctl eval "local m = { $1 } for k, v in pairs(DP1) do m[k] = v end hl.monitor(m)" >/dev/null
+}
+
+if [[ "$preset" == hdr* ]]; then
+    dp1_with 'bitdepth = 8, cm = "srgb"'
+    notify-send -t 2000 "HDR off" "DP-1 is back to SDR"
+else
+    dp1_with 'bitdepth = 10, cm = "hdr"'
+    notify-send -t 2000 "HDR on" "Press Super+F12 again to turn it off"
+fi
