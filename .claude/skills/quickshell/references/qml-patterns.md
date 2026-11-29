@@ -121,13 +121,13 @@ transform: Translate {
 
 ## Show and hide a surface
 
-From `Modules/Dictation/DictationPill.qml`. `Presence` owns the enter and exit motion. A reversal starts from the current value. The window stays mapped until the exit ends. The timings are in `../SKILL.md`, section 5.5.
+From `Modules/Polkit/PolkitDialog.qml`. `Presence` owns the enter and exit motion. A reversal starts from the current value. The window stays mapped until the exit ends. The timings are in `../SKILL.md`, section 5.5.
 
 ```qml
 Presence {
     id: presence
 
-    active: DictationService.active
+    active: PolkitService.active
 }
 
 visible: presence.mapped
