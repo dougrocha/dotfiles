@@ -13,7 +13,7 @@ DP1 = {
     mode = "2560x1440@240",
     position = "0x0",
     scale = "1",
-    vrr = 3,
+    vrr = 2,
 }
 hl.monitor(DP1)
 
