@@ -20,3 +20,6 @@ paru -S --noconfirm --needed \
     nvidia-settings \
     libva-nvidia-driver \
     dkms
+
+# See the comment in this file for why, and when to remove it.
+sudo install -Dm644 "$DOTFILES_DIR/default/modprobe/nvidia-flip-sync.conf" /etc/modprobe.d/nvidia-flip-sync.conf
