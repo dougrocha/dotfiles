@@ -1,5 +1,4 @@
 #!/bin/bash
-# Rust via rustup from the official installer, with the nightly toolchain as default.
 
 set -euo pipefail
 

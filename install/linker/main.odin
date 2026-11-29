@@ -90,8 +90,6 @@ main :: proc() {
 	if stats.errors > 0 || stats.skipped > 0 do os.exit(1)
 }
 
-// -- arguments ---------------------------------------------------------------
-
 parse_args :: proc() -> bool {
 	dotfiles := default_dotfiles_dir()
 
@@ -106,7 +104,6 @@ parse_args :: proc() -> bool {
 	for i := 0; i < len(args); i += 1 {
 		arg := args[i]
 
-		// Accepts both "--flag value" and "--flag=value".
 		next :: proc(args: []string, i: ^int, flag: string) -> (string, bool) {
 			arg := args[i^]
 			if eq := strings.index_byte(arg, '='); eq >= 0 {
@@ -181,8 +178,6 @@ default_dotfiles_dir :: proc() -> string {
 	return dir
 }
 
-// -- manifest ----------------------------------------------------------------
-
 parse_manifest :: proc(path: string) -> (entries: [dynamic]Entry, ok: bool) {
 	data, err := os.read_entire_file(path, context.allocator)
 	if err != nil {
@@ -250,7 +245,6 @@ parse_section :: proc(body: string) -> (Platforms, bool) {
 	return result, result != {}
 }
 
-// The target-relative paths an entry resolves to: itself, or its children.
 expand :: proc(e: Entry) -> []string {
 	if !e.children {
 		out := make([]string, 1)
@@ -268,8 +262,6 @@ expand :: proc(e: Entry) -> []string {
 	}
 	return out[:]
 }
-
-// -- linking -----------------------------------------------------------------
 
 apply :: proc(e: Entry) {
 	src := join({opts.root, e.rel})
@@ -391,8 +383,6 @@ create :: proc(src, dst: string) -> bool {
 	return true
 }
 
-// -- prune -------------------------------------------------------------------
-
 prune :: proc(universe, wanted: map[string]bool) {
 	dirs: map[string]bool
 	defer delete(dirs)
@@ -440,8 +430,6 @@ prune :: proc(universe, wanted: map[string]bool) {
 	}
 }
 
-// -- helpers -----------------------------------------------------------------
-
 // filepath.join and filepath.clean return an allocator error that cannot fail here.
 join :: proc(elems: []string) -> string {
 	joined, _ := filepath.join(elems, context.allocator)
@@ -459,7 +447,6 @@ is_within :: proc(path, root: string) -> bool {
 	return strings.has_prefix(clean(path), prefix)
 }
 
-// A symlink's stored value, made absolute relative to the link's own directory.
 resolve :: proc(link, value: string) -> string {
 	if filepath.is_abs(value) do return clean(value)
 	return clean(join({filepath.dir(link), value}))

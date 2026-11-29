@@ -1,6 +1,5 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # used by the scripts that source this file
-# Paths and the lock shared by set-lighting and the scripts it calls.
 # kraken-lcd.service runs as root, so the state lives under the home of the
 # user who owns the dotfiles, not $HOME.
 

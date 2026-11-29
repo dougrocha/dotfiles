@@ -26,7 +26,6 @@ set_default() {
 
 : "${XDG_DATA_DIRS:=/usr/local/share:/usr/share}"
 
-# Browser defaults
 xdg-settings set default-web-browser chromium.desktop
 set_default chromium.desktop \
     text/html \
@@ -36,12 +35,10 @@ set_default chromium.desktop \
     x-scheme-handler/unknown \
     x-scheme-handler/mailto
 
-# PDF defaults
 set_default chromium.desktop \
     application/pdf \
     application/x-pdf
 
-# Office document defaults (LibreOffice)
 set_default libreoffice-writer.desktop \
     application/msword \
     application/vnd.openxmlformats-officedocument.wordprocessingml.document
@@ -54,13 +51,10 @@ set_default libreoffice-impress.desktop \
 set_default libreoffice-draw.desktop \
     application/postscript
 
-# File manager defaults
 set_default org.gnome.Nautilus.desktop inode/directory
 
-# Terminal defaults
 set_default com.mitchellh.ghostty.desktop x-scheme-handler/terminal
 
-# Video player defaults (mpv)
 set_default mpv.desktop \
     video/mp4 \
     video/x-msvideo \
@@ -78,7 +72,6 @@ set_default mpv.desktop \
     video/x-theora+ogg \
     application/ogg
 
-# Text editor defaults (nvim)
 set_default org.neovim.nvim.desktop \
     text/plain \
     text/english \
@@ -98,7 +91,6 @@ set_default org.neovim.nvim.desktop \
     application/xml \
     text/xml
 
-# Image viewer defaults (imv-dir)
 set_default imv-dir.desktop \
     image/png \
     image/jpeg \
@@ -111,7 +103,6 @@ set_default imv-dir.desktop \
     image/heif \
     image/jxl
 
-# Application URL scheme handlers
 set_default discord.desktop x-scheme-handler/discord
 set_default cider.desktop \
     x-scheme-handler/cider \

@@ -1,5 +1,4 @@
 #!/bin/bash
-# opencode v2 from the official installer, which installs to ~/.opencode/bin.
 
 set -euo pipefail
 

@@ -12,7 +12,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lighting/lighting.sh"
 lighting_lock
 
 state="$(cat "$lighting_state_file" 2>/dev/null || echo on)"
-# lcd-brightness (0-100) in the state dir sets the "on" level.
 brightness="$(cat "$lighting_state_dir/lcd-brightness" 2>/dev/null || echo "$default_brightness")"
 
 case "$state" in
