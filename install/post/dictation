@@ -2,15 +2,9 @@
 
 set -euo pipefail
 
-command -v voxtype >/dev/null || exit 0
+command -v hex >/dev/null || exit 0
 
-[[ $(readlink /usr/bin/voxtype) == */voxtype-vulkan ]] || sudo voxtype setup gpu --enable
-if ! id -nG "$USER" | grep -qw input; then
-  sudo usermod -aG input "$USER"
-  echo "  ! Log out and back in so voxtype can read the keyboard"
-fi
-voxtype setup --download --no-post-install
-voxtype setup systemd
-systemctl --user enable --now ydotool.service voxtype.service
+systemctl --user enable --now hex.service
+hex settings set indicator_position bottom
 
 # vim: ft=sh

@@ -40,7 +40,6 @@
 .config/quickshell
 .config/user-dirs.dirs
 .config/uwsm
-.config/voxtype
 .config/walker
 
 # ~/.local/bin stays a real directory because mise and install/tools/odin.sh also put binaries there.
