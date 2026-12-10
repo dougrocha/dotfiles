@@ -13,5 +13,3 @@ home/.config/tmux/plugins
 
 CLAUDE.local.md
 
-# mise per-install lock files (mise.lock itself is tracked)
-home/.config/mise/locks/
