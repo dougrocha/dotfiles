@@ -11,6 +11,6 @@ export VISUAL="nvim"
 export MANPAGER="nvim +Man!"
 export PAGER="bat --style=plain"
 
-export SECOND_BRAIN="$HOME/second-brain"
+export SECOND_BRAIN="$HOME/dev/second-brain"
 
 # vim: ft=sh
