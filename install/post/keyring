@@ -1,0 +1,33 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# Passwordless default keyring, as Omarchy does: SDDM autologin never types a password to unlock one.
+KEYRING_DIR="$HOME/.local/share/keyrings"
+KEYRING_FILE="$KEYRING_DIR/Default_keyring.keyring"
+DEFAULT_FILE="$KEYRING_DIR/default"
+
+mkdir -p "$KEYRING_DIR"
+chmod 700 "$KEYRING_DIR"
+
+if [[ -f $DEFAULT_FILE ]]; then
+    echo "  • Keeping existing default keyring: $(cat "$DEFAULT_FILE")"
+else
+    cat >"$KEYRING_FILE" <<KEYRING
+[keyring]
+display-name=Default keyring
+ctime=$(date +%s)
+mtime=0
+lock-on-idle=false
+lock-after=false
+KEYRING
+    chmod 600 "$KEYRING_FILE"
+    echo Default_keyring >"$DEFAULT_FILE"
+    chmod 644 "$DEFAULT_FILE"
+fi
+
+systemctl --user enable --now gnome-keyring-daemon.socket
+
+echo "✓ Keyring configured"
+
+# vim: ft=sh

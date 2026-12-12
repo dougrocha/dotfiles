@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=T3 Code Nightly
+Comment=Nightly desktop control surface for local coding agents
+Exec=t3code-nightly --password-store=gnome-libsecret %U
+TryExec=t3code-nightly
+Terminal=false
+Type=Application
+Icon=t3code-nightly
+StartupWMClass=com.t3tools.T3Code
+Categories=Development;
+MimeType=x-scheme-handler/t3code;

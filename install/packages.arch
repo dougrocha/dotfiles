@@ -11,6 +11,7 @@ limine-mkinitcpio-hook
 snapper
 tailscale
 xdg-desktop-portal-gtk
+gnome-keyring
 
 uwsm
 sddm

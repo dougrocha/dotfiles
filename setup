@@ -68,6 +68,7 @@ if is_linux; then
     try "$DOTFILES_DIR/install/post/defaults"
     try "$DOTFILES_DIR/install/post/fast-shutdown"
     try "$DOTFILES_DIR/install/post/dictation"
+    try "$DOTFILES_DIR/install/post/keyring"
 
     step "Services"
     try sudo systemctl enable --now tailscaled.service
