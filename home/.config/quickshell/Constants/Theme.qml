@@ -150,6 +150,16 @@ Singleton {
         readonly property int width: 400
     }
 
+    readonly property QtObject screensaver: QtObject {
+        readonly property int clockSize: 96
+        readonly property int clockWeight: Font.Light
+        readonly property int dateSize: 17
+        readonly property real dim: 0.35
+        readonly property real zoom: 1.12
+        readonly property int driftDuration: 60000
+        readonly property int wakeDistance: 12
+    }
+
     readonly property QtObject island: QtObject {
         readonly property int top: 4
         readonly property int compactHeight: root.topBarHeight - 8
