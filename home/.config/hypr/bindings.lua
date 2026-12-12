@@ -59,9 +59,9 @@ bind({ "mouse:273" }, hl.dsp.window.resize(), { mouse = true })
 
 bind({ "SHIFT", "P" }, hl.dsp.exec_cmd("screenshot fullscreen"))
 bind({ "CTRL", "S" }, hl.dsp.exec_cmd("screenshot-ui toggleQuick"))
-bind({ "CTRL", "SHIFT", "S" }, hl.dsp.exec_cmd("screenshot-ui"))
+bind({ "CTRL", "ALT", "S" }, hl.dsp.exec_cmd("screenshot-ui"))
 bind({ "SHIFT", "C" }, hl.dsp.exec_cmd("hyprpicker -a"), { description = "Color picker" })
-bind({ "CTRL", "O" }, hl.dsp.exec_cmd("screenshot-ui toggleQuickWith ocr"), { description = "OCR selection to clipboard" })
+bind({ "CTRL", "SHIFT", "S" }, hl.dsp.exec_cmd("screenshot-ui toggleQuickWith ocr"), { description = "OCR selection to clipboard" })
 bind({ "CTRL", "Q" }, hl.dsp.exec_cmd("screenshot-ui toggleQuickWith capture-qr"), { description = "QR code in selection to clipboard" })
 
 bind({ "SHIFT", "R" }, hl.dsp.exec_cmd("save-replay"))
