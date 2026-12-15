@@ -4,6 +4,8 @@ set -euo pipefail
 
 # shellcheck source=SCRIPTDIR/../lib.sh
 source "$DOTFILES_DIR/install/lib.sh"
+# shellcheck source=SCRIPTDIR/../../default/lighting/lighting.sh
+source "$DOTFILES_DIR/default/lighting/lighting.sh"
 
 SERVICE_FILE="$DOTFILES_DIR/default/systemd/kraken/kraken-lcd.service"
 CURRENT_IMAGE="$DOTFILES_DIR/default/systemd/kraken/images/current"
@@ -31,6 +33,8 @@ fi
 echo "Current image: $(readlink -f "$CURRENT_IMAGE")"
 echo ""
 echo "Deploying service..."
+
+lighting_ensure_lock
 
 # A system unit has no %h, so fill in the repo path here.
 sed "s|@DOTFILES_DIR@|$DOTFILES_DIR|g" "$SERVICE_FILE" |

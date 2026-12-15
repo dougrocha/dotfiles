@@ -44,7 +44,9 @@ if ! apply; then
         else
             rm -f "$lighting_state_file"
         fi
-        apply || true
+        if ! apply; then
+            echo "Error: restoring ${previous:-on} also failed, the hardware may not match the saved state" >&2
+        fi
     fi
 fi
 

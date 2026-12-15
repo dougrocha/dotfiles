@@ -40,6 +40,7 @@ echo "Profiles: $PROFILES_DIR/{$profile_on,$profile_off}.json"
 echo ""
 echo "Deploying user service..."
 
+lighting_ensure_lock
 mkdir -p "$HOME/.config/systemd/user"
 sed "s|@DOTFILES_DIR@|$DOTFILES_DIR|g" "$SERVICE_FILE" >"$HOME/.config/systemd/user/openrgb-profile.service"
 
