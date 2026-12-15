@@ -109,7 +109,7 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Theme.withAlpha("black", Theme.screensaver.dim)
+            color: Qt.rgba(0, 0, 0, Theme.screensaver.dim)
         }
 
         ColumnLayout {
@@ -137,6 +137,10 @@ PanelWindow {
 
         HoverHandler {
             onPointChanged: saverWindow._pointerMoved(point.position)
+        }
+
+        WheelHandler {
+            onWheel: ScreensaverService.hide()
         }
 
         TapHandler {
