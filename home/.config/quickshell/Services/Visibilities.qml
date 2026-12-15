@@ -45,7 +45,10 @@ Singleton {
     }
 
     function dismissAll(): void {
-        _set("");
+        if (_current === "")
+            Desktop.setSubmap("reset");
+        else
+            _set("");
     }
 
     function toggleTrayMenu(screen: string, itemId: string): void {
@@ -77,6 +80,8 @@ Singleton {
         if (wasOpen !== (slot !== ""))
             Desktop.setSubmap(slot !== "" ? "qs-panel" : "reset");
     }
+
+    Component.onCompleted: Desktop.setSubmap("reset")
 
     component PanelIpc: IpcHandler {
         function open(): void {
