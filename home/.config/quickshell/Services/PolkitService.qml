@@ -34,7 +34,8 @@ Singleton {
     property real lockedUntil: 0
 
     readonly property var request: held
-    readonly property bool canSubmit: held.responseRequired && !submitted
+    readonly property bool locked: lockedUntil > 0
+    readonly property bool canSubmit: held.responseRequired && !submitted && !locked
     readonly property bool canChooseIdentity: held.identities.length > 1
     readonly property var status: statusFor(held, submitted, failed, lockedUntil)
     readonly property string instruction: instructionFor(held)
@@ -45,7 +46,7 @@ Singleton {
 
     function submit(response: string): void {
         const flow = root.flow;
-        if (!flow?.isResponseRequired || submitted)
+        if (!flow?.isResponseRequired || submitted || locked)
             return;
         submitted = true;
         failed = false;
@@ -67,8 +68,10 @@ Singleton {
             return;
         submitted = false;
         failed = false;
+        lockedUntil = 0;
         flow.selectedIdentity = identity;
         inputReset();
+        checkLock();
     }
 
     function readFlow(flow) {
@@ -150,13 +153,33 @@ Singleton {
     }
 
     function lockUser() {
-        const identity = held.identities[held.selected];
-        return identity && !identity.isGroup ? identity.name : currentUser;
+        const identity = flow?.selectedIdentity ?? held.identities[held.selected];
+        if (!identity)
+            return currentUser;
+        const name = identity.displayName ?? identity.name;
+        return identity.isGroup ? currentUser : name;
     }
 
+    property bool lockRecheck: false
+
     function checkLock() {
-        lockCheck.command = ["faillock", "--user", lockUser()];
+        lockRecheck = true;
+        if (!lockCheck.running)
+            startLockCheck();
+    }
+
+    function startLockCheck() {
+        lockRecheck = false;
+        lockCheck.command = ["sh", "-c", "printf '%s\\n' \"$1\"; exec faillock --user \"$1\"", "sh", lockUser()];
         lockCheck.running = true;
+    }
+
+    function applyLockCheck(output) {
+        const newline = output.indexOf("\n");
+        const user = output.slice(0, newline);
+        if (!active || newline < 0 || user !== lockUser())
+            return;
+        lockedUntil = lockEnd(output.slice(newline + 1), confValue("deny", 3), confValue("unlock_time", 600), confValue("fail_interval", 900));
     }
 
     function confValue(key, fallback) {
@@ -206,6 +229,7 @@ Singleton {
 
     function end() {
         active = false;
+        lockedUntil = 0;
     }
 
     FileView {
@@ -218,8 +242,11 @@ Singleton {
     Process {
         id: lockCheck
 
+        onExited: if (root.lockRecheck && root.active)
+            root.startLockCheck()
+
         stdout: StdioCollector {
-            onStreamFinished: root.lockedUntil = root.lockEnd(text, root.confValue("deny", 3), root.confValue("unlock_time", 600), root.confValue("fail_interval", 900))
+            onStreamFinished: root.applyLockCheck(text)
         }
     }
 
