@@ -7,6 +7,7 @@ QtObject {
     property string unit: ""
     property var toggleCommand: []
     property bool active: false
+    property bool inverted: false
 
     function refresh(): void {
         statusProcess.running = true;
@@ -24,7 +25,7 @@ QtObject {
         command: ["systemctl", "--user", "is-active", root.unit]
         stdout: SplitParser {
             onRead: data => {
-                root.active = data.trim() === "active";
+                root.active = (data.trim() === "active") !== root.inverted;
             }
         }
     }

@@ -19,7 +19,8 @@ Singleton {
     UserUnitToggle {
         id: toggler
 
-        unit: "hypridle.service"
+        unit: "idle-inhibit.service"
+        inverted: true
         toggleCommand: ["toggle-idle", "--silent"]
     }
 }

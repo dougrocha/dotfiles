@@ -1,14 +1,19 @@
 #!/bin/bash
 
+unit=idle-inhibit.service
+
 silent=false
 [[ "$1" == "--silent" ]] && silent=true
 
-if systemctl --user is-active --quiet hypridle.service; then
-  systemctl --user stop hypridle.service
-  $silent || notify-send "Idle inhibitor enabled" "Computer will not lock when idle" -a "Idle"
+systemctl --user start hypridle.service
+
+if systemctl --user is-active --quiet "$unit"; then
+  systemctl --user stop "$unit"
+  $silent || notify-send "Idle lock enabled" "Computer will lock when idle" -a "Idle"
 else
-  systemctl --user start hypridle.service
-  $silent || notify-send "Idle inhibitor disabled" "Computer will lock when idle" -a "Idle"
+  systemd-run --user --quiet --collect --unit="${unit%.service}" \
+    systemd-inhibit --what=idle --who="Idle lock" --why="Idle lock turned off" --mode=block sleep infinity
+  $silent || notify-send "Idle lock disabled" "Computer will not lock when idle. Manual lock and lock on suspend still work" -a "Idle"
 fi
 
 # vim: ft=sh
