@@ -48,6 +48,7 @@ hl.config({
     misc = {
         disable_hyprland_logo = true,
         focus_on_activate = true,
+        allow_session_lock_restore = true,
     },
 
     cursor = {
