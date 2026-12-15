@@ -11,6 +11,8 @@ import "../Constants/MathUtil.js" as MathUtil
 Singleton {
     id: root
 
+    Component.onDestruction: root._flushSaves()
+
     readonly property list<var> popups: _popups.filter(n => !n.queued)
     readonly property int queuedCount: _popups.filter(n => n.queued).length
     readonly property list<var> history: _history
@@ -76,6 +78,9 @@ Singleton {
     property bool _paused: false
     property double _pausedAt: 0
     property bool _liveLoaded: false
+    property bool _liveRead: false
+    property bool _historyRead: false
+    property var _savedLive: null
     property bool _migrateLegacyHistory: false
     property var _islandWatchers: ({})
     property var _appNames: ({})
@@ -192,16 +197,43 @@ Singleton {
         dropTimer.restart();
     }
 
+    function _restoreLive() {
+        if (root._liveLoaded || !root._liveRead || !root._historyRead)
+            return;
+        const saved = root._savedLive;
+        root._savedLive = null;
+        if (saved)
+            root._restore(saved, Date.now());
+        root._liveLoaded = true;
+        if (saved || root._popups.length > 0)
+            liveSave.restart();
+    }
+
     function _restore(saved, now) {
-        const kept = saved.map(n => Object.assign({}, n, {
+        const kept = [];
+        saved.filter(n => !root._history.some(h => root._sameEntry(h, n))).forEach(n => {
+            const entry = Object.assign({}, n, {
                 id: "restored-" + root._historyId(),
                 expiresAt: root._restoredExpiry(n, now),
                 actions: [],
                 leaving: false,
                 restored: true,
                 ref: null
-            })).filter(n => !root._expired(n, now));
+            });
+            if (root._expired(entry, now) || root._hiddenByDnd(entry))
+                root._addToHistory(entry);
+            else
+                kept.push(entry);
+        });
         root._setPopups([...kept, ...root._popups]);
+    }
+
+    function _sameEntry(a, b) {
+        return a.timestamp === b.timestamp && a.appName === b.appName && a.summary === b.summary && a.body === b.body;
+    }
+
+    function _hiddenByDnd(entry) {
+        return SettingsService.doNotDisturb && entry.urgency !== NotificationUrgency.Critical && SettingsService.notificationRule(entry.appName ?? "").allowDuringDnd !== true;
     }
 
     function _addToHistory(entry) {
@@ -225,12 +257,12 @@ Singleton {
 
     function _setPopups(next) {
         const now = Date.now();
-        let shown = 0;
+        const waiting = next.filter(n => !n.leaving);
+        const visible = new Set([...waiting.filter(n => n.urgency === NotificationUrgency.Critical), ...waiting.filter(n => n.urgency !== NotificationUrgency.Critical)].slice(0, root._maxVisible));
         root._popups = next.map(n => {
             if (n.leaving)
                 return n;
-            shown += 1;
-            const queued = shown > root._maxVisible;
+            const queued = !visible.has(n);
             if (queued === (n.queued === true))
                 return n;
             return Object.assign({}, n, queued ? {
@@ -243,6 +275,19 @@ Singleton {
         root._armExpiry();
         if (root._liveLoaded)
             liveSave.restart();
+    }
+
+    function _flushSaves() {
+        if (historySave.running) {
+            historySave.stop();
+            historyFile.blockWrites = true;
+            historyFile.setText(JSON.stringify(root._history));
+        }
+        if (liveSave.running) {
+            liveSave.stop();
+            liveFile.blockWrites = true;
+            liveFile.setText(root._liveJson());
+        }
     }
 
     function _setHistory(next) {
@@ -344,12 +389,12 @@ Singleton {
     function _duration(notification, rule) {
         if (typeof rule?.timeoutMs === "number" && isFinite(rule.timeoutMs) && rule.timeoutMs >= 0)
             return rule.timeoutMs === 0 ? -1 : Math.round(rule.timeoutMs);
+        if (notification.urgency === NotificationUrgency.Critical)
+            return -1;
         if (notification.expireTimeout === 0)
             return -1;
         if (notification.expireTimeout > 0)
             return notification.expireTimeout;
-        if (notification.urgency === NotificationUrgency.Critical)
-            return -1;
         if (notification.urgency === NotificationUrgency.Low)
             return Math.round(root._baseDuration * 2 / 3);
         if ((notification.actions ?? []).length > 0)
@@ -409,6 +454,16 @@ Singleton {
         onNotification: notification => root._arrive(notification)
     }
 
+    Connections {
+        target: SettingsService
+
+        function onDoNotDisturbChanged() {
+            if (!SettingsService.doNotDisturb)
+                return;
+            root._popups.filter(n => n.queued && !n.leaving && root._hiddenByDnd(n)).forEach(n => root._close(n, true));
+        }
+    }
+
     Timer {
         id: expiryTimer
         onTriggered: root._expireDue(Date.now())
@@ -429,13 +484,13 @@ Singleton {
 
     Timer {
         id: historySave
-        interval: 300
+        interval: 50
         onTriggered: historyFile.setText(JSON.stringify(root._history))
     }
 
     Timer {
         id: liveSave
-        interval: 300
+        interval: 50
         onTriggered: liveFile.setText(root._liveJson())
     }
 
@@ -446,10 +501,16 @@ Singleton {
         atomicWrites: true
         printErrors: false
 
-        onLoaded: root._loadHistory(text())
+        onLoaded: {
+            root._loadHistory(text());
+            root._historyRead = true;
+            root._restoreLive();
+        }
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 root._migrateLegacyHistory = true;
+            root._historyRead = true;
+            root._restoreLive();
         }
     }
 
@@ -471,17 +532,13 @@ Singleton {
         printErrors: false
 
         onLoaded: {
-            const saved = root._parseArray(text());
-            if (saved)
-                root._restore(saved, Date.now());
-            root._liveLoaded = true;
-            if (saved || root._popups.length > 0)
-                liveSave.restart();
+            root._savedLive = root._parseArray(text());
+            root._liveRead = true;
+            root._restoreLive();
         }
         onLoadFailed: {
-            root._liveLoaded = true;
-            if (root._popups.length > 0)
-                liveSave.restart();
+            root._liveRead = true;
+            root._restoreLive();
         }
     }
 }
