@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# Usage: session-locked-hint true|false
+
+[[ $1 == true || $1 == false ]] || {
+  echo "Usage: session-locked-hint true|false" >&2
+  exit 2
+}
+
+session=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1/user/self \
+  org.freedesktop.login1.User Display | awk '{print $3}' | tr -d '"')
+
+busctl call org.freedesktop.login1 "$session" org.freedesktop.login1.Session SetLockedHint b "$1"
+
+# vim: ft=sh
