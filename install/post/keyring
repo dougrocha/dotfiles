@@ -13,7 +13,9 @@ chmod 700 "$KEYRING_DIR"
 if [[ -f $DEFAULT_FILE ]]; then
     echo "  • Keeping existing default keyring: $(cat "$DEFAULT_FILE")"
 else
-    cat >"$KEYRING_FILE" <<KEYRING
+    # Never overwrite a keyring that already holds secrets, only point at it.
+    if [[ ! -f $KEYRING_FILE ]]; then
+        cat >"$KEYRING_FILE" <<KEYRING
 [keyring]
 display-name=Default keyring
 ctime=$(date +%s)
@@ -21,7 +23,8 @@ mtime=0
 lock-on-idle=false
 lock-after=false
 KEYRING
-    chmod 600 "$KEYRING_FILE"
+        chmod 600 "$KEYRING_FILE"
+    fi
     echo Default_keyring >"$DEFAULT_FILE"
     chmod 644 "$DEFAULT_FILE"
 fi
