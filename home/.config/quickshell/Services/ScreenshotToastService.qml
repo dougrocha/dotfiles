@@ -11,6 +11,7 @@ Singleton {
     readonly property int duration: 5000
 
     property var paths: []
+    property int batch: 0
     readonly property string path: paths.length > 0 ? paths[0] : ""
     property double remaining: duration
     property double resumedAt: 0
@@ -48,6 +49,7 @@ Singleton {
         if (sanitized.length === 0)
             return;
         root.paths = sanitized;
+        root.batch++;
         root.remaining = root.duration;
         if (!root.paused)
             root.startCountdown();
@@ -56,7 +58,6 @@ Singleton {
     function dismiss(): void {
         dismissTimer.stop();
         root.paths = [];
-        root.hoverPaused = false;
     }
 
     Timer {

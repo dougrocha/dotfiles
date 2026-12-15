@@ -24,6 +24,7 @@ Rectangle {
     readonly property real cardHeight: previewCount > 1 ? groupedPreviewHeight : Math.round(naturalH * fitScale)
 
     property var dragPayload: null
+    property int draggedBatch: -1
 
     Drag.dragType: Drag.Automatic
     Drag.supportedActions: Qt.CopyAction
@@ -35,8 +36,9 @@ Rectangle {
     Drag.imageSourceSize: Qt.size(card.cardWidth, card.cardHeight)
     Drag.hotSpot: Qt.point(width / 2, height / 2)
     Drag.onDragFinished: dropAction => {
-        if (dropAction !== Qt.IgnoreAction)
+        if (dropAction !== Qt.IgnoreAction && card.draggedBatch === ScreenshotToastService.batch)
             ScreenshotToastService.dismiss();
+        card.draggedBatch = -1;
         card.Drag.active = false;
     }
     Drag.onActiveChanged: {
@@ -139,6 +141,7 @@ Rectangle {
                     uris: urls.join("\r\n") + "\r\n",
                     preview: urls[0]
                 };
+                card.draggedBatch = ScreenshotToastService.batch;
                 ScreenshotToastService.dragPaused = true;
                 card.Drag.active = true;
             }
