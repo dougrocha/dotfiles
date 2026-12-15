@@ -73,6 +73,7 @@ Singleton {
     readonly property bool selecting: _phase === "selecting"
     readonly property bool counting: _phase === "countdown"
     readonly property bool overlayVisible: selecting || counting
+    readonly property bool _active: _phase !== "idle"
     readonly property string mode: _mode
     readonly property string visualMode: _quick ? (hasSelection ? "region" : "windows") : _mode
     readonly property var selection: _selection
@@ -133,6 +134,7 @@ Singleton {
         })
 
     property string _phase: "idle"
+    property int _sessionId: 0
     property bool _quick: false
     property string _quickCommand: ""
     property string _mode: "region"
@@ -176,6 +178,8 @@ Singleton {
             return;
         _pendingArgv = _argvFor(_mode, _captureRect());
         _optionsOpen = false;
+        _drag = _idleDrag;
+        _readout = _hiddenReadout;
         if (_delay > 0) {
             _countdown = _delay;
             _phase = "countdown";
@@ -224,7 +228,7 @@ Singleton {
 
     function dragTo(x: real, y: real): void {
         const kind = _drag.kind;
-        if (kind === "idle")
+        if (kind === "idle" || !selecting)
             return;
         const moved = _drag.moved || Geometry.pastDragThreshold(_drag, x, y);
         _drag = Object.assign({}, _drag, {
@@ -344,6 +348,7 @@ Singleton {
             return;
         _optionsOpen = false;
         _phase = "choosingDirectory";
+        saveLocationProcess.sessionId = _sessionId;
         saveLocationProcess.running = true;
     }
 
@@ -392,6 +397,7 @@ Singleton {
     }
 
     function _beginSession(quick, command) {
+        _sessionId++;
         _resetInteraction();
         _pendingArgv = [];
         _quick = quick;
@@ -405,6 +411,7 @@ Singleton {
     }
 
     function _endSession() {
+        _sessionId++;
         _resetInteraction();
         _quick = false;
         _quickCommand = "";
@@ -426,6 +433,7 @@ Singleton {
 
     function _resetInteraction() {
         _stopCountdown();
+        saveLocationProcess.running = false;
         _optionsOpen = false;
         _drag = _idleDrag;
         _readout = _hiddenReadout;
@@ -627,6 +635,8 @@ Singleton {
     Process {
         id: saveLocationProcess
 
+        property int sessionId: -1
+
         command: ["zenity", "--file-selection", "--directory", "--title=Save Screenshot To"]
         onExited: if (root._phase === "choosingDirectory")
             root._phase = "selecting"
@@ -634,9 +644,18 @@ Singleton {
         stdout: SplitParser {
             onRead: data => {
                 const path = data.trim();
-                if (path !== "")
+                if (path !== "" && saveLocationProcess.sessionId === root._sessionId)
                     root.chooseSaveLocation(path);
             }
+        }
+    }
+
+    Connections {
+        target: Visibilities
+
+        function onAnyOpenChanged() {
+            if (Visibilities.anyOpen && root._active)
+                root.dismiss();
         }
     }
 
@@ -679,13 +698,14 @@ Singleton {
         target: "screenshot-overlay"
 
         function show(): void {
-            root.open();
+            if (!root._active)
+                root.open();
         }
         function hide(): void {
             root.dismiss();
         }
         function toggle(): void {
-            if (root.overlayVisible)
+            if (root._active)
                 root.dismiss();
             else
                 root.open();
@@ -694,7 +714,7 @@ Singleton {
             toggleQuickWith("");
         }
         function toggleQuickWith(command: string): void {
-            if (root.overlayVisible)
+            if (root._active)
                 root.dismiss();
             else
                 root.openQuick(command);

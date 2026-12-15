@@ -7,7 +7,10 @@ fi
 TMPFILE=$(mktemp /tmp/ocr-XXXXXX.png)
 trap 'rm -f "$TMPFILE"' EXIT
 
-wait-screenshot-overlay
+wait-screenshot-overlay || {
+  notify-send -u critical -a "OCR" "OCR cancelled" "Screenshot overlay did not close in time"
+  exit 1
+}
 
 grim -g "$2" "$TMPFILE" || exit 1
 

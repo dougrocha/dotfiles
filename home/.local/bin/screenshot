@@ -61,7 +61,10 @@ save() {
   fi
 }
 
-wait-screenshot-overlay
+wait-screenshot-overlay || {
+  notify-send -u critical -a "Screenshot" "Screenshot cancelled" "Screenshot overlay did not close in time"
+  exit 1
+}
 if [[ -n $GEOMETRY ]]; then
   save "$GEOMETRY"
 elif [[ $MODE == fullscreen ]]; then

@@ -4,7 +4,10 @@ if [[ $1 != --geometry ]]; then
   exec screenshot-ui toggleQuickWith capture-qr
 fi
 
-wait-screenshot-overlay
+wait-screenshot-overlay || {
+  notify-send -u critical -a "QR" "QR capture cancelled" "Screenshot overlay did not close in time"
+  exit 1
+}
 
 # zbarimg ends the payload with a newline; keep any newlines that belong to the payload itself
 RESULT=$(grim -g "$2" - | zbarimg -q --raw -Sdisable -Sqrcode.enable - 2>/dev/null; echo .)

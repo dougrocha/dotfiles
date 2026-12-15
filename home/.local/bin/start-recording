@@ -17,6 +17,11 @@ TARGET="${1:-screen}"
 
 mkdir -p "$RECORDING_DIR"
 
+wait-screenshot-overlay || {
+  notify-send -u critical -a "GPU Screen Recorder" "Recording cancelled" "Screenshot overlay did not close in time"
+  exit 1
+}
+
 AUDIO_ARGS=()
 if [[ "$SYSTEM_AUDIO" == "true" && "$MIC" == "true" ]]; then
   AUDIO_ARGS=(-a "default_output|default_input")

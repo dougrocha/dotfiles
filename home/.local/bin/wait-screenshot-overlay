@@ -1,8 +1,11 @@
 #!/bin/bash
 
-for _ in {1..50}; do
-  ! hyprctl layers | grep -q 'namespace: qs\.screenshot_overlay' && exit
+for _ in {1..150}; do
+  ! hyprctl layers | grep -q 'namespace: qs\.screenshot_overlay' && exit 0
   sleep 0.02
 done
+
+echo "wait-screenshot-overlay: screenshot overlay is still visible" >&2
+exit 1
 
 # vim: ft=sh
