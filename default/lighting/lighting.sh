@@ -16,27 +16,24 @@ lighting_state_file="$lighting_state_dir/current"
 lighting_lock_file="$lighting_state_dir/lock"
 lighting_openrgb_bin="${BUILD_DIR:-$lighting_home/builds}/openrgb-src/openrgb"
 
-# Creates the state dir and lock file when missing, owned by the dotfiles
-# user. Root creates them as that user, so it never leaves a root-owned file
-# in the user's state dir. The installers call this so the lock exists before
-# the first boot, when kraken-lcd.service (root) and openrgb-profile.service
-# (user) can start together.
+as_lighting_owner() {
+    if ((EUID == 0)); then
+        runuser -u "$lighting_owner" -- "$@"
+    else
+        "$@"
+    fi
+}
+
 lighting_ensure_lock() {
     if [[ -e $lighting_lock_file ]]; then
         return 0
     fi
-    if ((EUID == 0)); then
-        runuser -u "$lighting_owner" -- bash -c 'mkdir -p "$1" && touch "$2"' _ \
-            "$lighting_state_dir" "$lighting_lock_file"
-    else
-        mkdir -p "$lighting_state_dir"
-        touch "$lighting_lock_file"
-    fi
+    as_lighting_owner mkdir -p "$lighting_state_dir" &&
+        as_lighting_owner touch "$lighting_lock_file"
 }
 
 # Holds the lock on fd 9 until the script exits. Callers of set-lighting skip
-# it through LIGHTING_LOCKED. The lock opens read-only, so running as root
-# never needs to write a file the user owns.
+# it through LIGHTING_LOCKED.
 lighting_lock() {
     if [[ -n ${LIGHTING_LOCKED:-} ]]; then
         return 0
