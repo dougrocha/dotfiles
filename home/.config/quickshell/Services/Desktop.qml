@@ -23,6 +23,7 @@ Singleton {
             activespecial: true,
             focusedmon: true,
             fullscreen: true,
+            changefloatingmode: true,
             openwindow: true,
             closewindow: true
         })
