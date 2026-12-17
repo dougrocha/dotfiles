@@ -11,5 +11,5 @@ if [[ "$preset" == hdr* ]]; then
     notify-send -t 2000 "HDR off" "DP-1 is back to SDR"
 else
     dp1_with 'bitdepth = 10, cm = "hdr"'
-    notify-send -t 2000 "HDR on" "Press Super+F12 again to turn it off"
+    notify-send -t 2000 "HDR on" "Press Super+Alt+B again to turn it off"
 fi

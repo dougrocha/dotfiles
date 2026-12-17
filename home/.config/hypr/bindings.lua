@@ -67,10 +67,13 @@ bind({ "CTRL", "Q" }, hl.dsp.exec_cmd("screenshot-ui toggleQuickWith capture-qr"
 bind({ "SHIFT", "R" }, hl.dsp.exec_cmd("save-replay"))
 bind({ "CTRL", "R" }, hl.dsp.exec_cmd("toggle-recording"))
 
-bind({ "F12" }, hl.dsp.exec_cmd("hdr-toggle"), { description = "Toggle HDR" })
+bind({ "ALT", "B" }, hl.dsp.exec_cmd("hdr-toggle"), { description = "Toggle HDR" })
 
 global_bind("Alt_R", hl.dsp.global("anomaly.hex:dictation"), { ignore_mods = true, description = "Dictation" })
-global_bind("F9", hl.dsp.global("anomaly.hex:dictation"))
+global_bind("ALT + SPACE", hl.dsp.global("anomaly.hex:dictation"), { description = "Dictation" })
+global_bind("CTRL + ALT + V", hl.dsp.global("anomaly.hex:paste-last"), { description = "Paste last dictation" })
+global_bind("F9", hl.dsp.global("anomaly.hex:capture"), { description = "Annotate" })
+global_bind("CTRL + grave", hl.dsp.global("discord:CTRL+grave"), { description = "Discord soundboard" })
 
 bind({ "N" }, hl.dsp.exec_cmd("quickshell ipc call notification-center toggle"))
 bind({ "COMMA" }, hl.dsp.exec_cmd("quickshell ipc call settings-panel toggle"))
