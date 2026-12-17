@@ -1,0 +1,127 @@
+#!/bin/bash
+set -u
+
+usage() {
+  cat >&2 <<'EOF'
+usage:
+  island toast TEXT [-i ICON] [--tone accent|neutral|danger] [-t SECONDS]
+  island post  ID TEXT [-i ICON] [--tone T] [-p PRIORITY] [-t SECONDS] [--progress 0..1]
+  island clear ID
+  island run   [-m TEXT] [-i ICON] [-p PRIORITY] [--id ID] -- CMD [ARGS...]
+  island state
+EOF
+  exit 2
+}
+
+send() {
+  local reply
+  reply=$(qs ipc call island "$@" 2>/dev/null) || { echo "island: quickshell not reachable" >&2; return 3; }
+  [[ $reply == error:* ]] && { echo "island: ${reply#error: }" >&2; return 1; }
+  return 0
+}
+
+spec() {
+  jq -nc --arg id "$1" --arg text "$2" --arg icon "$icon" --arg tone "$tone" \
+    --argjson seconds "$3" --argjson alert "$4" --argjson priority "$priority" --arg progress "$progress" \
+    '{id: $id, text: $text, icon: $icon, tone: $tone, seconds: $seconds, alert: $alert, priority: $priority}
+     + (if $progress == "" then {} else {progress: ($progress | tonumber)} end)'
+}
+
+num() { [[ $2 =~ ^-?[0-9]+([.][0-9]+)?$ ]] || { echo "island: $1 needs a number, got: $2" >&2; exit 2; }; }
+
+sub=${1:-}
+[ $# -gt 0 ] && shift
+icon="" tone=accent priority=60 progress="" text="" id="" ttl=""
+
+case $sub in
+toast)
+  [ $# -ge 1 ] || usage
+  text=$1 ttl=4
+  shift
+  while [ $# -gt 0 ]; do
+    [ $# -ge 2 ] || usage
+    case $1 in
+    -i) icon=$2 ;;
+    --tone) tone=$2 ;;
+    -t) ttl=$2 ;;
+    *) usage ;;
+    esac
+    shift 2
+  done
+  num -t "$ttl"
+  send post "$(spec "toast.$$.$RANDOM" "$text" "$ttl" true)"
+  ;;
+post)
+  [ $# -ge 2 ] || usage
+  id=$1 text=$2 ttl=30
+  shift 2
+  while [ $# -gt 0 ]; do
+    [ $# -ge 2 ] || usage
+    case $1 in
+    -i) icon=$2 ;;
+    --tone) tone=$2 ;;
+    -p) priority=$2 ;;
+    -t) ttl=$2 ;;
+    --progress) progress=$2 ;;
+    *) usage ;;
+    esac
+    shift 2
+  done
+  num -t "$ttl"; num -p "$priority"; [ -z "$progress" ] || num --progress "$progress"
+  send post "$(spec "$id" "$text" "$ttl" false)"
+  ;;
+clear)
+  [ $# -eq 1 ] || usage
+  send clear "$1"
+  ;;
+state)
+  out=$(qs ipc call island state 2>/dev/null) || { echo "island: quickshell not reachable" >&2; exit 3; }
+  printf "%s\n" "$out" | jq .
+  ;;
+run)
+  while [ $# -gt 0 ] && [ "$1" != -- ]; do
+    [ $# -ge 2 ] || usage
+    case $1 in
+    -m) text=$2 ;;
+    -i) icon=$2 ;;
+    -p) priority=$2 ;;
+    --id) id=$2 ;;
+    *) usage ;;
+    esac
+    shift 2
+  done
+  [ "${1:-}" = -- ] && shift
+  [ $# -ge 1 ] || usage
+  num -p "$priority"
+  text=${text:-$(basename "$1")}
+  id=${id:-run.$$}
+  beat_spec=$(spec "$id" "$text" 30 false)
+  (
+    s=""
+    trap '[ -n "$s" ] && kill "$s" 2>/dev/null; exit' TERM
+    while kill -0 $$ 2>/dev/null; do
+      send post "$beat_spec"
+      sleep 10 >/dev/null 2>&1 &
+      s=$!
+      wait $s
+    done
+  ) 2>/dev/null &
+  beat=$!
+  stop_beat() { kill "$beat" 2>/dev/null; wait "$beat" 2>/dev/null; }
+  trap 'stop_beat; send clear "$id"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  "$@"
+  status=$?
+  stop_beat
+  trap - EXIT
+  icon=checkCircle tone=accent
+  [ $status -eq 0 ] || { icon=warningCircle tone=danger text="$text failed ($status)"; }
+  [ $status -eq 0 ] && text="$text done"
+  send post "$(spec "$id" "$text" 5 true)"
+  exit $status
+  ;;
+*)
+  usage
+  ;;
+esac
