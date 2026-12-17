@@ -34,40 +34,7 @@ Singleton {
         interval: 1500
     }
 
-    property var alerts: []
-    readonly property var currentAlert: alerts[0] ?? null
-    readonly property bool transientAlertActive: alerts.some(a => a.until > 0)
-
-    function setAlert(id, icon, text, seconds, progress) {
-        const alert = {
-            id: id,
-            glyph: PhosphorIcons[icon] ?? icon,
-            text: text,
-            until: seconds > 0 ? Date.now() + seconds * 1000 : 0,
-            progress: progress
-        };
-        alerts = [alert, ...alerts.filter(a => a.id !== id)];
-    }
-
-    function pushAlert(id: string, icon: string, text: string, seconds: real): void {
-        setAlert(id, icon, text, seconds, -1);
-    }
-
-    function clearAlert(id: string): void {
-        alerts = alerts.filter(a => a.id !== id);
-    }
-
-    Timer {
-        interval: 250
-        repeat: true
-        running: root.transientAlertActive
-        onTriggered: {
-            const now = Date.now();
-            const kept = root.alerts.filter(a => a.until === 0 || a.until > now);
-            if (kept.length !== root.alerts.length)
-                root.alerts = kept;
-        }
-    }
+    readonly property var currentAlert: IslandActivities.newestAlert ?? IslandActivities.ongoing[0] ?? null
 
     Connections {
         target: AudioService.sink?.audio ?? null
@@ -260,7 +227,7 @@ Singleton {
         if (currentAlert)
             list.push({
                 id: "alert",
-                priority: currentAlert.until > 0 ? 95 : 60
+                priority: currentAlert.priority
             });
         if (recording)
             list.push({
@@ -299,7 +266,7 @@ Singleton {
     }
 
     readonly property bool hasContent: musicOpen || songNotif || activity !== "idle" || AudioService.micInUse
-    readonly property bool revealed: (BarService.revealed && hasContent) || osdActive || songNotif || transientAlertActive
+    readonly property bool revealed: (BarService.revealed && hasContent) || osdActive || songNotif || IslandActivities.alerting
 
     onActivityChanged: recordingDetails = false
     onRecordingChanged: if (!recording)
@@ -319,7 +286,7 @@ Singleton {
 
     function pillTapped(mode: string, activity: string): void {
         if (mode !== modes.music && activity === "alert") {
-            clearAlert(currentAlert?.id ?? "");
+            IslandActivities.dismiss(currentAlert?.id ?? "");
             return;
         }
         Visibilities.open(Visibilities.names.music);
@@ -329,7 +296,7 @@ Singleton {
         if (kind === "recording")
             toggleRecordingDetails();
         else if (kind === "alert")
-            clearAlert(currentAlert?.id ?? "");
+            IslandActivities.dismiss(currentAlert?.id ?? "");
         else
             Visibilities.open(Visibilities.names.music);
     }

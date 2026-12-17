@@ -27,7 +27,7 @@ Singleton {
 
     function _fail(reason: string): void {
         console.warn("set-lighting failed:", reason);
-        IslandService.pushAlert("lighting", "warningCircle", "Case lights failed", 4);
+        IslandActivities.alert("lighting", "warningCircle", "Case lights failed", 4, -1);
     }
 
     function _reconcile() {

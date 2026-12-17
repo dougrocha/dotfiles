@@ -363,9 +363,11 @@ Singleton {
             const progress = root._progressOf(notification);
             const label = notification.summary || root.appDisplayName(notification.appName);
             if (progress >= 1)
-                IslandService.pushAlert(alertId, "checkCircle", label, 2);
+                IslandActivities.alert(alertId, "checkCircle", label, 2, -1);
+            else if (progress >= 0 && notification.expireTimeout > 0)
+                IslandActivities.alert(alertId, "", label, notification.expireTimeout / 1000, progress);
             else if (progress >= 0)
-                IslandService.setAlert(alertId, "", label, notification.expireTimeout > 0 ? notification.expireTimeout / 1000 : 0, progress);
+                IslandActivities.post(alertId, "", label, 60, 0, progress);
         }
 
         function unwatch() {
@@ -376,8 +378,8 @@ Singleton {
 
         function close() {
             unwatch();
-            if (IslandService.alerts.some(a => a.id === alertId && a.progress >= 0))
-                IslandService.clearAlert(alertId);
+            if (IslandActivities.has(alertId, true))
+                IslandActivities.clear(alertId);
         }
 
         signals.forEach(signal => signal.connect(update));
