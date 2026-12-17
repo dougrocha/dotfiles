@@ -34,8 +34,6 @@ Singleton {
         interval: 1500
     }
 
-    readonly property var currentAlert: IslandActivities.newestAlert ?? IslandActivities.ongoing[0] ?? null
-
     Connections {
         target: AudioService.sink?.audio ?? null
         function onVolumeChanged() {
@@ -217,33 +215,50 @@ Singleton {
 
     readonly property bool recording: StreamingService.isRecordingScreen || StreamingService.isScreenshare
 
+    readonly property var kinds: ({
+            osd: "osd",
+            recording: "recording",
+            music: "music",
+            posted: "posted"
+        })
+
     readonly property var activities: {
         const list = [];
         if (osdActive)
             list.push({
                 id: "osd",
-                priority: 100
-            });
-        if (currentAlert)
-            list.push({
-                id: "alert",
-                priority: currentAlert.priority
+                kind: kinds.osd,
+                priority: 100,
+                since: 0
             });
         if (recording)
             list.push({
                 id: "recording",
-                priority: 90
+                kind: kinds.recording,
+                priority: 90,
+                since: 0
             });
         if (musicAvailable)
             list.push({
                 id: "music",
-                priority: 50
+                kind: kinds.music,
+                priority: 50,
+                since: 0
             });
-        return list.sort((a, b) => b.priority - a.priority);
+        const alert = IslandActivities.newestAlert;
+        if (alert)
+            list.push(Object.assign({
+                kind: kinds.posted
+            }, alert));
+        IslandActivities.ongoing.forEach(r => list.push(Object.assign({
+                kind: kinds.posted
+            }, r)));
+        return list.sort((a, b) => b.priority - a.priority || b.since - a.since || (a.id < b.id ? -1 : 1));
     }
 
-    readonly property string activity: activities[0]?.id ?? "idle"
-    readonly property string secondaryActivity: activities.find(a => a.id !== "osd" && a.id !== activity)?.id ?? ""
+    readonly property var current: activities[0] ?? null
+    readonly property string activity: current?.kind ?? "idle"
+    readonly property var secondary: activities.find(a => a.kind !== kinds.osd && a.id !== current?.id) ?? null
 
     readonly property var modes: ({
             compact: "compact",
@@ -265,8 +280,10 @@ Singleton {
         return modes.compact;
     }
 
-    readonly property bool hasContent: musicOpen || songNotif || activity !== "idle" || AudioService.micInUse
-    readonly property bool revealed: (BarService.revealed && hasContent) || osdActive || songNotif || IslandActivities.alerting
+    readonly property var bubble: mode === modes.compact && activity !== kinds.osd ? secondary : null
+
+    readonly property bool hasContent: musicOpen || songNotif || current !== null || AudioService.micInUse
+    readonly property bool revealed: (BarService.revealed && hasContent) || osdActive || songNotif || IslandActivities.alerting || IslandActivities.announcing
 
     onActivityChanged: recordingDetails = false
     onRecordingChanged: if (!recording)
@@ -280,23 +297,21 @@ Singleton {
         recordingDetails = recording && !recordingDetails;
     }
 
-    function bubbleKind(mode: string, activity: string, secondary: string): string {
-        return mode === modes.compact && activity !== "osd" ? secondary : "";
-    }
-
-    function pillTapped(mode: string, activity: string): void {
-        if (mode !== modes.music && activity === "alert") {
-            IslandActivities.dismiss(currentAlert?.id ?? "");
+    function pillTapped(): void {
+        if (mode !== modes.music && current?.kind === kinds.posted) {
+            IslandActivities.dismiss(current.id);
             return;
         }
         Visibilities.open(Visibilities.names.music);
     }
 
-    function bubbleTapped(kind: string): void {
-        if (kind === "recording")
+    function bubbleTapped(): void {
+        if (!bubble)
+            return;
+        if (bubble.kind === kinds.recording)
             toggleRecordingDetails();
-        else if (kind === "alert")
-            IslandActivities.dismiss(currentAlert?.id ?? "");
+        else if (bubble.kind === kinds.posted)
+            IslandActivities.dismiss(bubble.id);
         else
             Visibilities.open(Visibilities.names.music);
     }

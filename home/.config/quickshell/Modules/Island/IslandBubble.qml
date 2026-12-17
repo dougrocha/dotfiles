@@ -7,14 +7,15 @@ import qs.Services
 Rectangle {
     id: bubble
 
-    property string kind: ""
+    property var record: null
     property bool revealed: true
 
-    readonly property bool shown: kind !== "" && revealed
-    property string shownKind: kind
+    readonly property bool shown: record !== null && revealed
+    property var shownRecord: record
+    readonly property string shownKind: shownRecord?.kind ?? ""
 
-    onKindChanged: if (kind !== "")
-        shownKind = kind
+    onRecordChanged: if (record)
+        shownRecord = record
 
     width: Theme.island.compactHeight
     height: Theme.island.compactHeight
@@ -54,9 +55,9 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
-        visible: bubble.shownKind === "alert"
-        text: IslandService.currentAlert?.glyph ?? ""
-        color: Theme.accent
+        visible: bubble.shownKind === "posted"
+        text: bubble.shownRecord?.glyph || PhosphorIcons.circle
+        color: IslandActivities.toneColor(bubble.shownRecord?.tone ?? "")
         font.family: Theme.font.icon
         font.pixelSize: Theme.icon.xs
     }
@@ -71,6 +72,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
     }
     TapHandler {
-        onTapped: IslandService.bubbleTapped(bubble.shownKind)
+        enabled: bubble.shown
+        onTapped: IslandService.bubbleTapped()
     }
 }

@@ -3,6 +3,14 @@ import qs.Constants
 import qs.Services
 
 IslandPane {
+    id: posted
+
+    property var record: null
+    property var shownRecord: null
+
+    onRecordChanged: if (record?.kind === "posted")
+        shownRecord = record
+
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
@@ -14,8 +22,8 @@ IslandPane {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: text !== ""
-            text: IslandService.currentAlert?.glyph ?? ""
-            color: Theme.accent
+            text: posted.shownRecord?.glyph ?? ""
+            color: IslandActivities.toneColor(posted.shownRecord?.tone ?? "")
             font.pixelSize: Theme.icon.md
             font.family: Theme.font.icon
         }
@@ -23,7 +31,7 @@ IslandPane {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Theme.island.alertTextMaxWidth)
-            text: IslandService.currentAlert?.text ?? ""
+            text: posted.shownRecord?.text ?? ""
             color: Theme.text.primary
             font.pixelSize: Theme.type.body.size
             font.family: Theme.font.ui
@@ -32,9 +40,9 @@ IslandPane {
 
         ProgressTrack {
             anchors.verticalCenter: parent.verticalCenter
-            visible: (IslandService.currentAlert?.progress ?? -1) >= 0
+            visible: (posted.shownRecord?.progress ?? -1) >= 0
             width: Theme.island.alertTrackWidth
-            fraction: Math.max(0, IslandService.currentAlert?.progress ?? 0)
+            fraction: Math.max(0, posted.shownRecord?.progress ?? 0)
         }
     }
 }

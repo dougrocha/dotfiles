@@ -11,7 +11,6 @@ Item {
     property bool revealed: true
     property string mode: IslandService.mode
     property string activity: IslandService.activity
-    property string secondaryActivity: IslandService.secondaryActivity
     readonly property Item pillItem: pill
     readonly property Item bubbleItem: bubble
 
@@ -45,7 +44,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
         }
         TapHandler {
-            onTapped: IslandService.pillTapped(surface.mode, surface.activity)
+            onTapped: IslandService.pillTapped()
         }
 
         IslandSongNotice {
@@ -63,6 +62,7 @@ Item {
             y: (Theme.island.compactHeight - height) / 2
             shown: !surface.musicMode && !surface.songMode
             activity: surface.activity
+            record: IslandService.current
             revealed: surface.revealed
         }
 
@@ -90,7 +90,7 @@ Item {
 
         x: pill.x + pill.width + Theme.space.sm
         y: pill.y
-        kind: IslandService.bubbleKind(surface.mode, surface.activity, surface.secondaryActivity)
+        record: IslandService.bubble
         revealed: surface.revealed
     }
 }
