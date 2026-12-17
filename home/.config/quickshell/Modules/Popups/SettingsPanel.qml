@@ -23,6 +23,7 @@ Column {
         IdleService.refresh();
         SunsetService.refresh();
         LightingService.refresh();
+        Desktop.refresh();
     }
 
     component ControlRow: PanelRow {
@@ -211,6 +212,15 @@ Column {
             alert: LightingService.failed
             caption: LightingService.busy ? (LightingService.shownOn ? "Turning on" : "Turning off") : LightingService.failed ? "Failed, retry" : LightingService.on ? "On" : "Off"
             onTapped: LightingService.toggle()
+        }
+
+        ControlRow {
+            width: controls.tileWidth
+            visible: Desktop.hdrAvailable
+            label: "HDR"
+            glyph: PhosphorIcons.monitor
+            checked: Desktop.hdrOn
+            onTapped: Desktop.toggleHdr()
         }
     }
 

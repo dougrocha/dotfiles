@@ -28,6 +28,16 @@ Singleton {
             closewindow: true
         })
 
+    readonly property var _primaryHyprMonitor: (Hyprland.monitors?.values ?? []).find(m => m?.name === root._primaryMonitor) ?? null
+    readonly property bool hdrAvailable: _primaryHyprMonitor !== null
+    readonly property string _primaryColorPreset: _primaryHyprMonitor?.lastIpcObject?.colorManagementPreset ?? ""
+    readonly property bool hdrOn: _primaryColorPreset.indexOf("hdr") === 0
+
+    function toggleHdr(): void {
+        Quickshell.execDetached(["hdr-toggle"]);
+        hdrRefreshTimer.restart();
+    }
+
     function screenNamed(name: string): var {
         return Quickshell.screens.find(s => s.name === name) ?? null;
     }
@@ -165,6 +175,12 @@ Singleton {
         id: refreshTimer
         interval: 16
         onTriggered: root.refresh()
+    }
+
+    Timer {
+        id: hdrRefreshTimer
+        interval: 500
+        onTriggered: Hyprland.refreshMonitors()
     }
 
     IpcHandler {
