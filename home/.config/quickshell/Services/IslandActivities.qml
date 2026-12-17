@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Constants
 
 Singleton {
@@ -122,6 +123,51 @@ Singleton {
         return [...name].length === 1 ? name : "";
     }
 
+    function _fromClient(json) {
+        let spec;
+        try {
+            spec = JSON.parse(json);
+        } catch (e) {
+            return "error: bad json";
+        }
+        if (!/^[A-Za-z0-9._-]{1,64}$/.test(String(spec?.id ?? "")))
+            return "error: bad id";
+        if (!spec.text)
+            return "error: text is required";
+        const seconds = Number(spec.seconds);
+        if (!(seconds > 0))
+            return "error: seconds must be > 0";
+        const id = "ext:" + spec.id;
+        const progress = spec.progress === undefined ? -1 : Math.max(0, Number(spec.progress) || 0);
+        if (spec.alert === true) {
+            root._upsert({
+                id: id,
+                icon: spec.icon,
+                text: spec.text,
+                tone: spec.tone,
+                seconds: Math.min(60, seconds),
+                progress: progress,
+                alert: true
+            });
+            return "ok";
+        }
+        const fresh = !root.records.some(r => r.id === id);
+        const priority = Math.max(1, Math.min(89, Math.floor(Number(spec.priority ?? 60)) || 60));
+        root._upsert({
+            id: id,
+            icon: spec.icon,
+            text: spec.text,
+            tone: spec.tone,
+            priority: priority,
+            seconds: Math.min(3600, seconds),
+            progress: progress,
+            alert: false
+        });
+        if (fresh && root.records.some(r => r.id === id) && !root._dismissed.includes(id))
+            announceTimer.restart();
+        return "ok";
+    }
+
     Timer {
         id: expiry
         onTriggered: {
@@ -133,5 +179,36 @@ Singleton {
     Timer {
         id: announceTimer
         interval: 3000
+    }
+
+    IpcHandler {
+        target: "island"
+
+        function post(json: string): string {
+            return root._fromClient(json);
+        }
+
+        function clear(id: string): string {
+            root.clear("ext:" + id);
+            return "ok";
+        }
+
+        function state(): string {
+            return JSON.stringify({
+                revealed: IslandService.revealed,
+                mode: IslandService.mode,
+                current: IslandService.current?.id ?? null,
+                bubble: IslandService.bubble?.id ?? null,
+                activities: IslandService.activities.map(a => ({
+                            id: a.id,
+                            kind: a.kind,
+                            priority: a.priority,
+                            text: a.text ?? "",
+                            progress: a.progress ?? -1,
+                            until: a.until ?? 0
+                        })),
+                dismissed: root._dismissed
+            });
+        }
     }
 }
