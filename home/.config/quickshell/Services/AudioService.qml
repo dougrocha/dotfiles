@@ -42,10 +42,17 @@ Singleton {
         const source = group.source;
         if (!target || !source || !target.isStream || target.isSink || source.isSink)
             return false;
-        if (target.properties?.["application.name"] === "hex")
-            return false;
-        return !getStreamBinary(target).includes("gpu-screen-recorder");
+        return !root._micExempt(target);
     })
+
+    readonly property var _micExemptNames: ["hex"]
+    readonly property var _micExemptBinaries: ["gpu-screen-recorder"]
+
+    function _micExempt(stream) {
+        const name = stream.properties?.["application.name"] ?? "";
+        const binary = getStreamBinary(stream);
+        return root._micExemptNames.includes(name) || root._micExemptBinaries.some(app => binary.includes(app));
+    }
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
