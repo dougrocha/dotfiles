@@ -42,6 +42,8 @@ Singleton {
         const source = group.source;
         if (!target || !source || !target.isStream || target.isSink || source.isSink)
             return false;
+        if (target.properties?.["application.name"] === "hex")
+            return false;
         return !getStreamBinary(target).includes("gpu-screen-recorder");
     })
 
