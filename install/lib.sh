@@ -15,12 +15,8 @@ case "$(uname -s)" in
 esac
 
 PLATFORM_ARCH="$(uname -m)"
-PLATFORM_GPU=none
-if command -v lspci >/dev/null 2>&1 && lspci | grep -qi nvidia; then
-    PLATFORM_GPU=nvidia
-fi
 
-export PLATFORM_OS PLATFORM_ARCH PLATFORM_GPU
+export PLATFORM_OS PLATFORM_ARCH
 
 # Steps use tools an earlier step installed, before any login shell sets PATH.
 for dir in "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.opencode/bin"; do

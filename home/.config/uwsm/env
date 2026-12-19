@@ -1,8 +1,6 @@
-if [[ -e /proc/driver/nvidia ]]; then
-  export NVD_BACKEND=direct
-  export LIBVA_DRIVER_NAME=nvidia
-  export __GLX_VENDOR_LIBRARY_NAME=nvidia
-fi
+export NVD_BACKEND=direct
+export LIBVA_DRIVER_NAME=nvidia
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
 
 source ~/.config/shell/env
 source ~/.config/uwsm/default

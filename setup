@@ -18,7 +18,7 @@ ansi_art='
                                     '
 clear
 echo -e "\n$ansi_art"
-info "platform: $PLATFORM_OS/$PLATFORM_ARCH  gpu: $PLATFORM_GPU"
+info "platform: $PLATFORM_OS/$PLATFORM_ARCH"
 
 keep_sudo_alive || warn "no sudo; steps that need root will fail"
 
@@ -33,6 +33,9 @@ step "Packages"
 if is_linux; then
     "$DOTFILES_DIR/install/tools/rust.sh"
     "$DOTFILES_DIR/install/tools/paru.sh"
+    if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
+        printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
+    fi
     mapfile -t packages < <(read_package_list "$DOTFILES_DIR/install/packages.arch")
     paru -Syu --noconfirm --needed "${packages[@]}"
 else
@@ -56,9 +59,7 @@ if is_linux; then
     step "System"
     try "$DOTFILES_DIR/install/system/sddm.sh"
     try "$DOTFILES_DIR/install/system/snapper.sh"
-    if [[ $PLATFORM_GPU == nvidia ]]; then
-        try "$DOTFILES_DIR/install/system/nvidia.sh"
-    fi
+    try sudo install -Dm644 "$DOTFILES_DIR/default/modprobe/nvidia-flip-sync.conf" /etc/modprobe.d/nvidia-flip-sync.conf
 
     step "Desktop"
     try "$DOTFILES_DIR/install/post/fonts"
@@ -72,12 +73,6 @@ if is_linux; then
 
     step "Services"
     try sudo systemctl enable --now tailscaled.service
-    # Quickshell owns the session's Polkit agent. Retire the previous service.
-    if systemctl --user is-enabled --quiet hyprpolkitagent.service; then
-        try systemctl --user disable --now hyprpolkitagent.service
-    elif systemctl --user is-active --quiet hyprpolkitagent.service; then
-        try systemctl --user stop hyprpolkitagent.service
-    fi
     for service in hyprpaper hypridle hyprsunset; do
         try systemctl --user enable --now "$service.service"
     done
