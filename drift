@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -uo pipefail
+set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -16,6 +16,7 @@ comm -23 <(echo "$listed") <(pacman -Qq | sort)
 echo
 echo "In /etc, different from default/:"
 cmp -s default/modprobe/nvidia-flip-sync.conf /etc/modprobe.d/nvidia-flip-sync.conf || echo /etc/modprobe.d/nvidia-flip-sync.conf
+cmp -s default/systemd/nvidia/nvidia-lock-mclk.service /etc/systemd/system/nvidia-lock-mclk.service || echo /etc/systemd/system/nvidia-lock-mclk.service
 cmp -s default/systemd/faster-shutdown.conf /etc/systemd/system.conf.d/10-faster-shutdown.conf || echo /etc/systemd/system.conf.d/10-faster-shutdown.conf
 cmp -s default/systemd/user@.service.d/faster-shutdown.conf /etc/systemd/system/user@.service.d/faster-shutdown.conf || echo /etc/systemd/system/user@.service.d/faster-shutdown.conf
 

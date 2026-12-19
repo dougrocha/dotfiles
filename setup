@@ -60,6 +60,8 @@ if is_linux; then
     try "$DOTFILES_DIR/install/system/sddm.sh"
     try "$DOTFILES_DIR/install/system/snapper.sh"
     try sudo install -Dm644 "$DOTFILES_DIR/default/modprobe/nvidia-flip-sync.conf" /etc/modprobe.d/nvidia-flip-sync.conf
+    try sudo install -Dm644 "$DOTFILES_DIR/default/systemd/nvidia/nvidia-lock-mclk.service" /etc/systemd/system/nvidia-lock-mclk.service
+    try sudo systemctl enable --now nvidia-lock-mclk.service
 
     step "Desktop"
     try "$DOTFILES_DIR/install/post/fonts"
