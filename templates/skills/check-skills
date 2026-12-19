@@ -50,7 +50,7 @@ check_skill() {
   fi
 
   while IFS= read -r script; do
-    head -c2 "$script" | grep -q '#!' || continue
+    [[ $(head -c2 "$script") == '#!' ]] || continue
     [[ -x $script ]] || fail "$script" "helper is not executable"
   done < <(find "$skill/bin" "$skill/scripts" -type f 2>/dev/null)
 
