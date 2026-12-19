@@ -1,3 +1,54 @@
+# Base
+base
+sudo
+linux
+linux-headers
+linux-firmware
+intel-ucode
+sof-firmware
+wireless-regdb
+btrfs-progs
+efibootmgr
+zram-generator
+sbctl
+paru
+pacman-contrib
+inetutils
+smartmontools
+nvme-cli
+fwupd
+
+# NVIDIA
+nvidia-open-dkms
+nvidia-utils
+lib32-nvidia-utils
+nvidia-settings
+libva-nvidia-driver
+dkms
+
+# Network
+networkmanager
+iwd
+bluez
+bluez-utils
+
+# Audio
+pipewire
+pipewire-alsa
+pipewire-jack
+pipewire-pulse
+wireplumber
+gst-plugin-pipewire
+
+# Printing
+cups
+cups-pk-helper
+system-config-printer
+
+# Lighting
+openrgb
+liquidctl
+
 # Man
 man-db
 man-pages
@@ -6,6 +57,7 @@ tlrc
 # Boot
 limine
 limine-mkinitcpio-hook
+limine-snapper-sync
 
 # System Utilities
 snapper
@@ -41,6 +93,7 @@ elephant-providerlist
 elephant-clipboard
 elephant-websearch
 elephant-symbols
+elephant-calc
 
 # Brightness
 ddcutil
@@ -51,7 +104,19 @@ ffmpeg
 imv
 mpv
 nautilus
+gvfs-gphoto2
 nautilus-python
+firefoxpwa
+anki
+cider
+discord
+foliate
+libreoffice-fresh
+prismlauncher
+qbittorrent
+steam
+zed
+t3code-nightly-bin
 
 # Build Tools
 base-devel
@@ -60,6 +125,18 @@ llvm
 # Odin needs LLVM 17-22. Unversioned llvm is 23.
 llvm22
 ninja
+bear
+gdb
+premake
+podman
+renderdoc
+raddebugger-git
+shader-slang-bin
+vulkan-validation-layers
+ollama-cuda
+qml-language-server-bin
+qt6-tools
+qt6-websockets
 
 # Terminal Stuff
 bat
@@ -67,23 +144,37 @@ btop
 chafa
 clang
 dust
+eza
 fastfetch
 fd
 fish
 fzf
+git
+git-filter-repo
 ghostty
 git-delta
 github-cli
 glow
 gum
+hyperfine
 imagemagick
 jq
 lazygit
 matugen
+ocrmypdf
+tesseract-data-eng
+tesseract-data-spa
+rex
 ripgrep
+sd
 starship
+tokei
 tmux
 typst
+bulletty
+inotify-tools
+zip
+7zip
 xdg-terminal-exec
 zoxide
 
@@ -96,6 +187,12 @@ noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 papirus-icon-theme
+yaru-icon-theme
+bibata-cursor-theme-bin
+nwg-look
+inter-font
+cantarell-fonts
+ttf-material-symbols-variable
 
 gpu-screen-recorder
 localsend-bin
