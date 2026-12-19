@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.Components
 import qs.Constants
+import qs.Services
 
 Item {
     id: root
@@ -63,6 +64,7 @@ Item {
                             expanded: entryColumn.expanded
                             onToggleRequested: entryColumn.expanded = !entryColumn.expanded
                             onTriggerRequested: {
+                                Desktop.grantActivation();
                                 entryColumn.modelData.triggered();
                                 branch.closeRequested();
                             }

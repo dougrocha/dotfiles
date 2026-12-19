@@ -24,6 +24,7 @@ Rectangle {
         if (root.trayItem.onlyMenu && root.trayItem.hasMenu) {
             root.menuRequested(root.trayItem);
         } else {
+            Desktop.grantActivation();
             const handled = trayOverrides.triggerPrimaryAction();
             Visibilities.dismissAll();
             if (!handled)
@@ -115,6 +116,7 @@ Rectangle {
         acceptedButtons: Qt.MiddleButton
         onTapped: {
             Visibilities.dismissAll();
+            Desktop.grantActivation();
             root.trayItem.secondaryActivate();
         }
     }

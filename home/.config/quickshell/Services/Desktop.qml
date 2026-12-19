@@ -18,6 +18,8 @@ Singleton {
     readonly property string _fullscreenTag: "qs-fullscreen"
     readonly property list<string> _browserClasses: ["zen"]
     property var _fullscreen: null
+    readonly property int _activationGrantMs: 1000
+    property double _activationGrantedUntil: 0
     readonly property var _refreshEvents: ({
             workspace: true,
             activespecial: true,
@@ -110,6 +112,10 @@ Singleton {
         Hyprland.dispatch(`hl.dsp.workspace.toggle_special(${JSON.stringify(name)})`);
     }
 
+    function grantActivation(): void {
+        root._activationGrantedUntil = Date.now() + root._activationGrantMs;
+    }
+
     function setSubmap(name: string): void {
         Hyprland.dispatch(`hl.dsp.submap(${JSON.stringify(name)})`);
     }
@@ -166,6 +172,10 @@ Singleton {
         function onRawEvent(event) {
             if (event.name === "closewindow" && root._fullscreen?.address === "0x" + event.data)
                 root._fullscreen = null;
+            if (event.name === "urgent" && Date.now() < root._activationGrantedUntil) {
+                root._activationGrantedUntil = 0;
+                Hyprland.dispatch(`hl.dsp.focus({ ${root._windowArg("0x" + event.data)} })`);
+            }
             if (root._refreshEvents[event.name])
                 refreshTimer.restart();
         }
