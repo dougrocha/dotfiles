@@ -6,6 +6,10 @@ if test -f "$HOME/.config/shell/env"
     source "$HOME/.config/shell/env"
 end
 
+if test -f "$HOME/.config/env.local"
+    source "$HOME/.config/env.local"
+end
+
 fish_add_path -P "$HOME/.local/bin"
 fish_add_path -P "$HOME/.opencode/bin"
 fish_add_path -P "$HOME/.grok/bin"
