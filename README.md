@@ -1,9 +1,10 @@
 # Dotfiles
 
-- `home/`: Dotfiles
-- `default/`: System-level configurations
+- `home/`: Dotfiles, symlinked into $HOME, so an edit in either place is live
+- `default/`: System-level configurations, copied into place by the install scripts
 - `install/`: Installation scripts
 - `install/links`: Which files `./link` symlinks into $HOME on each platform
+- `install/packages.arch`, `install/Brewfile`: Packages, per platform
 
 ## Setup
 
@@ -22,6 +23,17 @@ cd dotfiles
 ./link --prune    # deploy, and clean up links no longer needed
 ./link --help     # all options
 ```
+
+## Keeping up
+
+```sh
+./update          # asks before updating each built tool (neovim, tmux, mise, ...)
+./update neovim   # just one
+./drift           # packages and /etc files that differ from the repo
+./install/lint    # shellcheck every script
+```
+
+Machine-only exports, such as API tokens, go in `~/.config/env.local`, outside the repo.
 
 This is cause stow is too basic, and other tools are too complicated to use and install.
 

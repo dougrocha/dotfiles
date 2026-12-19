@@ -1,0 +1,22 @@
+#!/bin/bash
+
+set -uo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+listed=$(grep -v '^\s*#' install/packages.arch | awk 'NF { print $1 }' | sort -u)
+
+echo "Installed, not in install/packages.arch:"
+comm -13 <(echo "$listed") <(pacman -Qqe | sort)
+
+echo
+echo "In install/packages.arch, not installed:"
+comm -23 <(echo "$listed") <(pacman -Qq | sort)
+
+echo
+echo "In /etc, different from default/:"
+cmp -s default/modprobe/nvidia-flip-sync.conf /etc/modprobe.d/nvidia-flip-sync.conf || echo /etc/modprobe.d/nvidia-flip-sync.conf
+cmp -s default/systemd/faster-shutdown.conf /etc/systemd/system.conf.d/10-faster-shutdown.conf || echo /etc/systemd/system.conf.d/10-faster-shutdown.conf
+cmp -s default/systemd/user@.service.d/faster-shutdown.conf /etc/systemd/system/user@.service.d/faster-shutdown.conf || echo /etc/systemd/system/user@.service.d/faster-shutdown.conf
+
+# vim: ft=sh
