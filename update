@@ -11,7 +11,7 @@ TOOLS="$DOTFILES_DIR/install/tools"
 is_excluded() {
     case $1 in
         brew) ! is_darwin ;;
-        paru) ! is_linux ;;
+        paru | screensaver) ! is_linux ;;
         *) return 1 ;;
     esac
 }

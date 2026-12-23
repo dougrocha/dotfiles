@@ -132,6 +132,7 @@ podman
 renderdoc
 raddebugger-git
 shader-slang-bin
+wayland-protocols
 vulkan-validation-layers
 ollama-cuda
 qml-language-server-bin
