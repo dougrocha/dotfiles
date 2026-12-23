@@ -1,0 +1,5 @@
+# image, contours, or the name of a shader in this folder
+scene = image
+
+# The picture is the wallpaper, from the theme file. To show another one:
+# image = ~/Pictures/other.jpeg

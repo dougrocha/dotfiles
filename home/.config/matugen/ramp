@@ -10,6 +10,7 @@ SEED = HOME / ".cache/matugen/seed.json"
 QUICKSHELL = HOME / ".config/quickshell/palette.json"
 WALKER = HOME / ".config/walker/themes/default/colors.css"
 SHARE_PICKER = HOME / ".config/hyprland-preview-share-picker/colors.css"
+SCREENSAVER = HOME / ".config/screensaver/theme"
 
 SURFACE_SATURATION = 0.16
 TEXT_SATURATION = 0.10
@@ -80,6 +81,9 @@ def main():
     css = colors_css(palette)
     for path in (WALKER, SHARE_PICKER):
         path.write_text(css)
+    theme = {"image": seed["image"]}
+    theme |= {name: palette[name] for name in ("text", "subtext", "accent")}
+    SCREENSAVER.write_text("".join(f"{name} = {value}\n" for name, value in theme.items()))
 
 
 if __name__ == "__main__":
