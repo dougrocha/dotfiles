@@ -1,5 +1,5 @@
 #!/bin/bash
-# Check agent skills against the size, structure, and link rules in README.md.
+# Check agent skills against the size, structure, and link rules.
 # Usage: check-skills [skill-dir-or-root ...]   (default: .claude/skills)
 set -uo pipefail
 
@@ -39,15 +39,9 @@ check_skill() {
   while IFS= read -r ref; do
     rel=${ref#"$skill"/}
     mentioned=false
-    grep -rqF --include='*.md' -e "$rel" -e "$(dirname "$rel")/" -e "($(basename "$ref"))" "$skill" && mentioned=true
+    grep -rqF --include='*.md' -e "$rel" -e "($(basename "$ref"))" "$skill" && mentioned=true
     $mentioned || fail "$ref" "not referred to from any doc in the skill"
-  done < <(find "$skill/references" -type f 2>/dev/null)
-
-  if [[ -f $skill/features/README.md ]]; then
-    while IFS= read -r feat; do
-      grep -qF "$(basename "$feat")" "$skill/features/README.md" || fail "$feat" "not listed in features/README.md"
-    done < <(find "$skill/features" -name '*.md' -not -name README.md)
-  fi
+  done < <(find "$skill/references" "$skill/features" -type f 2>/dev/null)
 
   while IFS= read -r script; do
     [[ $(head -c2 "$script") == '#!' ]] || continue

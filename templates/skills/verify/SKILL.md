@@ -9,8 +9,6 @@ description: Drive <app> (<the surface: web UI, CLI, desktop shell>) the way a u
 
 The helper is `.claude/skills/verify-<app>/bin/<tool>`, relative to the repo root. Run `<tool> help` for every subcommand.
 
-The feature recipes are in `features/`. Read `features/README.md` first.
-
 ## 1. Launch
 
 <Command that starts the app, or "Nothing to launch: the user's instance runs already.">
