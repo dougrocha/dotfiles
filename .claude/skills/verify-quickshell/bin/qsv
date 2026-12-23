@@ -8,10 +8,17 @@ CAPTURE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 EVIDENCE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/verify-quickshell"
 RUN_FILE="$EVIDENCE_ROOT/.current-run"
 
+# An agent's shell may not have the desktop's variables.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [[ -z ${WAYLAND_DISPLAY:-} || -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  read -r HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY < <(hyprctl instances -j 2>/dev/null | jq -r '.[0] | "\(.instance) \(.wl_socket)"')
+  export HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY
+fi
+
 declare -A KEYCODE=(
   [super]=125 [ctrl]=29 [shift]=42 [alt]=56 [esc]=1 [enter]=28 [tab]=15 [space]=57
   [a]=30 [b]=48 [c]=46 [d]=32 [e]=18 [f]=33 [g]=34 [h]=35 [i]=23 [j]=36 [k]=37 [l]=38 [m]=50
-  [n]=49 [o]=24 [p]=25 [q]=16 [r]=19 [s]=31 [t]=20 [u]=22 [v]=47 [w]=17 [x]=45 [y]=21 [z]=44
+  [n]=49 [o]=24 [p]=25 [q]=16 [r]=19 [s]=31 [t]=20 [u]=22 [v]=47 [w]=17 [x]=45 [y]=21 [z]=44 [comma]=51 [period]=52
 )
 
 die() { echo "qsv: $*" >&2; exit 1; }
@@ -29,12 +36,16 @@ cmd_help() {
   cat <<'EOF'
 qsv start <name>             clean up the previous run, then make a new evidence dir and print its path
 qsv doctor                   read-only health check of quickshell, Hyprland and input tools
-qsv log                      log lines since the last quickshell reload, noise removed
+qsv log                      after an edit: wait for the reload quickshell does by itself, then print its problems;
+                             exit 0 when clean. A failed reload keeps the old build on the screen
+qsv open|hide <target>       open or close a panel over IPC and wait for its animation; setup only, not proof
 qsv key <k1+k2+...>          press a chord through ydotool, e.g. super+ctrl+s, esc, enter
 qsv at <x> <y>               put the pointer at global x,y and send one motion event
 qsv click [x y]              left click, optionally after qsv at
+qsv rclick <x> <y>           the same with the right button
 qsv drag <x1> <y1> <x2> <y2> press, move in 5 steps, release
-qsv shot <name> [geometry]   grim into the run dir, geometry like "0,0 2560x1440"
+qsv shot <name> [area]       grim into the run dir; area is bar, panel (also toasts), music, capture-toast,
+                             or a geometry like "0,0 2560x1440"; without one, every monitor
 qsv layers [prefix]          mapped layer namespaces, optionally filtered by prefix
 qsv pixel <png> <x> <y>      color of one pixel
 qsv edge-count <png> <color> pixels within 6% of color on the outer 2px frame
@@ -61,6 +72,8 @@ cmd_doctor() {
   check "quickshell answers IPC" 'qs ipc show | grep -q "target screenshot-overlay"' "wait 1s after a reload"
   check "last reload clean" '[[ -z $(cmd_log) ]]' "run: qsv log"
   check "Hyprland answers" 'hyprctl monitors -j | jq -e "length > 0"' "not in a Hyprland session"
+  check "the screen is not locked" '! pidof hyprlock' "every shot shows the lock screen; ask the user to unlock it"
+  check "every monitor is on" 'hyprctl monitors -j | jq -e "all(.dpmsStatus)"' "a sleeping monitor can't be captured; ask the user to wake it"
   check "ydotoold accepts input" 'ydotool mousemove -x 0 -y 0' "sudo rm -f $YDOTOOL_SOCKET; sudo -b ydotoold --socket-path=$YDOTOOL_SOCKET --socket-own=$(id -u):$(id -g)"
   check "grim, magick, jq, wtype installed" 'command -v grim && command -v magick && command -v jq && command -v wtype' "paru -S grim imagemagick jq wtype"
   hyprctl monitors -j | jq -r '.[] | "info  monitor \(.name) at \(.x),\(.y) \(.width)x\(.height) scale \(.scale) special=\(.specialWorkspace.name)"'
@@ -69,8 +82,45 @@ cmd_doctor() {
 }
 
 cmd_log() {
-  qs log 2>&1 | tac | awk '{print} /Reloading configuration/{exit}' | tac |
-    grep -v -E 'Reloading configuration|qt.qpa.wayland.textinput|Configuration Loaded|polkit|qt.qpa.services|qt.text.font.db|Could not load icon|quickshell.dbus.properties|QDBusError|IslandService.qml\[[0-9]+:[0-9]+\]: Unable to assign \[undefined\] to bool' || true
+  local before now='' problems
+  for _ in {1..10}; do
+    before=$now
+    sleep 0.5
+    now=$(qs log 2>&1 | grep -c 'Reloading configuration')
+    [[ $now == "$before" ]] && qs ipc show >/dev/null 2>&1 && break
+  done
+  local loaded stale
+  loaded=$(qs log --log-times 2>&1 | grep 'Reloading configuration\|Launching config' | tail -1 | grep -oE '[0-9]{4}-[0-9-]+ [0-9:]+')
+  stale=$(find -L "$HOME/.config/quickshell" -name '*.js' -newermt "${loaded:-1970-01-01}" -printf '%f ')
+  [[ -z $stale || -z $loaded ]] || die "not loaded yet: $stale- a .js edit does not reload the shell; change a .qml file too"
+  problems=$(qs log 2>&1 | tac | awk '{print} /Reloading configuration/{exit}' | tac |
+    grep -v -E 'Reloading configuration|qt.qpa.wayland.textinput|Configuration Loaded|polkit|qt.qpa.services|qt.text.font.db|Could not load icon|quickshell.dbus.properties|QDBusError|(Desktop|IslandService).qml\[[0-9]+:[0-9]+\]: Unable to assign \[undefined\] to (QString|bool)')
+  [[ -z $problems ]] && return
+  echo "$problems"
+  [[ $problems != *"Failed to load"* ]] || echo "qsv: a file put back to what is on the screen does not reload; then this error is old" >&2
+  return 1
+}
+
+cmd_ipc() {
+  local action=$1 target=${2:-}
+  local targets
+  targets=$(qs ipc show | awk -v f="function $action(" '/^target/ { t = $2 } index($0, f) { print t }')
+  grep -qxF -- "$target" <<<"$targets" || die "no target '$target' with $action(); there are: $(tr '\n' ' ' <<<"$targets")"
+  qs ipc call "$target" "$action" || die "quickshell did not take the call"
+  sleep 0.8
+}
+
+# The bar, panels and toasts sit at the edges of the monitor at 0,0.
+area() {
+  local w h
+  read -r w h < <(hyprctl monitors -j | jq -r '.[] | select(.x == 0 and .y == 0) | "\(.width / .scale | round) \(.height / .scale | round)"')
+  case $1 in
+    bar) echo "$((w - 660)),0 660x40" ;;
+    panel) echo "$((w - 410)),40 400x620" ;;
+    music) echo "$((w / 2 - 230)),0 460x420" ;;
+    capture-toast) echo "$((w - 460)),$((h - 240)) 460x240" ;;
+    *) echo "$1" ;;
+  esac
 }
 
 cmd_key() {
@@ -93,8 +143,10 @@ cmd_at() {
 
 cmd_click() {
   [[ $# -eq 2 ]] && cmd_at "$1" "$2"
-  yd click 0xC0
+  yd click "${BUTTON:-0xC0}"
 }
+
+cmd_rclick() { BUTTON=0xC1 cmd_click "$@"; }
 
 cmd_drag() {
   local x1=${1:?} y1=${2:?} x2=${3:?} y2=${4:?} i
@@ -105,9 +157,11 @@ cmd_drag() {
 }
 
 cmd_shot() {
-  local out
-  out="$(run_dir)/${1:?name}.png"
-  if [[ -n ${2:-} ]]; then grim -g "$2" "$out"; else grim "$out"; fi && echo "$out"
+  local dir where=()
+  dir=$(run_dir) || exit 1
+  [[ -z ${2:-} ]] || where=(-g "$(area "$2")")
+  timeout 10 grim "${where[@]}" "$dir/${1:?name}.png" || die "grim got no picture; a sleeping monitor never answers, run: qsv doctor"
+  echo "$dir/$1.png"
 }
 
 cmd_layers() {
@@ -125,11 +179,21 @@ cmd_edge_count() {
   echo "$total"
 }
 
-cmd_mark() { touch "$(run_dir)/.mark"; }
+cmd_mark() {
+  local dir
+  dir=$(run_dir) || exit 1
+  touch "$dir/.mark"
+}
+
+# The toolbar can save to a folder of the user's choice; the binds always use the default one.
+capture_dirs() {
+  echo "$CAPTURE_DIR"
+  jq -r '.screenshot.saveDirectory // "" | select(. != "")' "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/settings.json" 2>/dev/null
+}
 
 cmd_captured() {
   local dir f n=0
-  dir=$(run_dir)
+  dir=$(run_dir) || exit 1
   [[ -f $dir/.mark ]] || die "no mark; run: qsv mark before the capture"
   while IFS= read -r f; do
     n=$((n + 1))
@@ -138,15 +202,16 @@ cmd_captured() {
     cp "$f" "$dir/$1-$i.png"
     echo "$f" >>"$dir/.captures"
     echo "$dir/$1-$i.png $(magick "$f" -format '%wx%h' info:) from $(basename "$f")"
-  done < <(find "$CAPTURE_DIR" -maxdepth 1 -name '*.png' -newer "$dir/.mark" | sort)
+  done < <(capture_dirs | xargs -d '\n' -I{} find {} -maxdepth 1 -name 'Screenshot-*.png' -newer "$dir/.mark" | sort -u)
   [[ $n -gt 0 ]] || { echo "none"; return 1; }
   cmd_mark
 }
 
 cmd_notify() {
-  local id
+  local id dir
+  dir=$(run_dir) || exit 1 # nothing is sent that cleanup could not close
   id=$(notify-send -p "$@") || die "notify-send failed"
-  echo "$id" >>"$(run_dir)/.notifications"
+  echo "$id" >>"$dir/.notifications"
   echo "$id"
 }
 
@@ -155,6 +220,8 @@ cmd_reset() {
   for target in $(qs ipc show | awk '/^target/ { t = $2 } /function hide\(\)/ { print t }'); do
     qs ipc call "$target" hide >/dev/null 2>&1
   done
+  hyprctl clients -j | jq -e 'any(.title == "Screenshot Markup")' >/dev/null &&
+    echo "qsv: the screenshot editor is open and may hold the user's marks; if this run opened it: qs ipc call screenshot-editor close" >&2
   yd key 125:0 29:0 42:0 56:0
   yd click 0x80
   sleep 0.3
@@ -163,7 +230,7 @@ cmd_reset() {
 cmd_cleanup() {
   (cmd_reset) || echo "qsv: reset could not release input; cleanup continues" >&2
   local dir
-  dir=$(run_dir)
+  dir=$(run_dir) || exit 1
   if [[ -f $dir/.notifications ]]; then
     local id
     while read -r id; do
@@ -175,7 +242,7 @@ cmd_cleanup() {
   fi
   if [[ -f $dir/.captures ]]; then
     sort -u "$dir/.captures" | xargs -r rm -f
-    echo "deleted $(sort -u "$dir/.captures" | wc -l) test captures from $CAPTURE_DIR, evidence kept in $dir"
+    echo "deleted $(sort -u "$dir/.captures" | wc -l) test captures, evidence kept in $dir"
     rm -f "$dir/.captures"
   fi
 }
@@ -184,7 +251,8 @@ sub=${1:-help}
 shift || true
 case "$sub" in
   help | -h | --help) cmd_help ;;
-  start | doctor | log | key | at | click | drag | shot | layers | pixel | mark | captured | notify | reset | cleanup) "cmd_$sub" "$@" ;;
+  open | hide) cmd_ipc "$sub" "$@" ;;
+  start | doctor | log | key | at | click | rclick | drag | shot | layers | pixel | mark | captured | notify | reset | cleanup) "cmd_$sub" "$@" ;;
   edge-count) cmd_edge_count "$@" ;;
   *) die "unknown command: $sub (run qsv help)" ;;
 esac
