@@ -193,17 +193,16 @@ function nearestScreen(screens, x, y) {
 }
 
 function visibleWindows(toplevels, monitors) {
-    const workspaceIds = monitors.map(monitor => {
+    const workspaceNames = monitors.map(monitor => {
         const data = monitor.lastIpcObject;
-        const specialId = data?.specialWorkspace?.id ?? 0;
-        return specialId !== 0 ? specialId : data?.activeWorkspace?.id ?? monitor.activeWorkspace?.id;
+        return data?.specialWorkspace?.name || (data?.activeWorkspace?.name ?? monitor.activeWorkspace?.name);
     });
     const mapped = toplevels.filter(toplevel => {
         const data = toplevel.lastIpcObject;
-        return data != null && data.mapped !== false && !data.hidden && workspaceIds.includes(data.workspace?.id);
+        return data != null && data.mapped !== false && !data.hidden && workspaceNames.includes(data.workspace?.name);
     });
-    const fullscreenWorkspaceIds = mapped.filter(toplevel => toplevel.lastIpcObject.fullscreen !== 0).map(toplevel => toplevel.lastIpcObject.workspace.id);
-    return mapped.filter(toplevel => !fullscreenWorkspaceIds.includes(toplevel.lastIpcObject.workspace.id) || toplevel.lastIpcObject.fullscreen !== 0).sort((a, b) => (a.lastIpcObject.focusHistoryID ?? unfocusedOrder) - (b.lastIpcObject.focusHistoryID ?? unfocusedOrder)).map(toplevel => ({
+    const fullscreenWorkspaceNames = mapped.filter(toplevel => toplevel.lastIpcObject.fullscreen !== 0).map(toplevel => toplevel.lastIpcObject.workspace.name);
+    return mapped.filter(toplevel => !fullscreenWorkspaceNames.includes(toplevel.lastIpcObject.workspace.name) || toplevel.lastIpcObject.fullscreen !== 0).sort((a, b) => (a.lastIpcObject.focusHistoryID ?? unfocusedOrder) - (b.lastIpcObject.focusHistoryID ?? unfocusedOrder)).map(toplevel => ({
                 address: toplevel.address,
                 x: toplevel.lastIpcObject.at[0],
                 y: toplevel.lastIpcObject.at[1],
