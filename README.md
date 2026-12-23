@@ -31,6 +31,7 @@ cd dotfiles
 ./update neovim   # just one
 ./drift           # packages and /etc files that differ from the repo
 ./install/lint    # shellcheck every script
+odin test install/linker    # the linker never touches the repo or your own files
 ```
 
 Machine-only exports, such as API tokens, go in `~/.config/env.local`, outside the repo.

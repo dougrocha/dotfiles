@@ -4,6 +4,7 @@ import "core:fmt"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
+import "core:sys/posix"
 
 Platform :: enum {
 	Linux,
@@ -60,9 +61,14 @@ options:
 
 main :: proc() {
 	if !parse_args() do os.exit(2)
+	if !deploy() do os.exit(1)
 
-	entries, ok := parse_manifest(opts.manifest)
-	if !ok do os.exit(1)
+	report()
+	if stats.errors > 0 || stats.skipped > 0 do os.exit(1)
+}
+
+deploy :: proc() -> bool {
+	entries := parse_manifest(opts.manifest) or_return
 
 	// Every path the manifest could manage on any platform, so that prune can
 	// still clean a Linux-only entry off a Mac.
@@ -85,9 +91,7 @@ main :: proc() {
 	}
 
 	if opts.prune do prune(universe, wanted)
-
-	report()
-	if stats.errors > 0 || stats.skipped > 0 do os.exit(1)
+	return true
 }
 
 parse_args :: proc() -> bool {
@@ -152,6 +156,13 @@ parse_args :: proc() -> bool {
 			return false
 		}
 	}
+
+	root, err := os.get_absolute_path(opts.root, context.allocator)
+	if err != nil {
+		fmt.eprintfln("link: cannot read %s: %v", opts.root, err)
+		return false
+	}
+	opts.root = root
 
 	if opts.target == "" {
 		fmt.eprintln("link: $HOME is unset and no --target was given")
@@ -222,6 +233,12 @@ parse_manifest :: proc(path: string) -> (entries: [dynamic]Entry, ok: bool) {
 			continue
 		}
 
+		if rel != clean(rel) || rel == "." || rel == ".." || strings.has_prefix(rel, "../") {
+			fmt.eprintfln("%s:%d: %s must be a plain path below the source root", path, line, rel)
+			ok = false
+			continue
+		}
+
 		append(&entries, Entry{rel = rel, children = children, platforms = section})
 	}
 
@@ -272,12 +289,19 @@ apply :: proc(e: Entry) {
 		return
 	}
 
+	dst_dir := join({opts.target, e.rel})
+	if !e.children do dst_dir = filepath.dir(dst_dir)
+	if leads_into_repo(dst_dir) {
+		fmt.eprintfln("link: %s is a link into the repo, so linking %s would overwrite the repo's own files. Remove that link first", display(dst_dir), e.rel)
+		stats.errors += 1
+		return
+	}
+
 	if !e.children {
 		link_one(src, join({opts.target, e.rel}))
 		return
 	}
 
-	dst_dir := join({opts.target, e.rel})
 	if !ensure_dir(dst_dir) do return
 
 	names, ok := dir_names(src)
@@ -392,6 +416,7 @@ prune :: proc(universe, wanted: map[string]bool) {
 	}
 
 	for dir in dirs {
+		if leads_into_repo(dir) do continue
 		names, ok := dir_names(dir)
 		if !ok do continue
 
@@ -445,6 +470,26 @@ is_within :: proc(path, root: string) -> bool {
 	prefix := strings.concatenate({strings.trim_suffix(clean(root), "/"), "/"})
 	defer delete(prefix)
 	return strings.has_prefix(clean(path), prefix)
+}
+
+// Follows every link in the path. A part that does not exist yet is created in its nearest existing parent.
+leads_into_repo :: proc(dir: string) -> bool {
+	root, found := real_path(opts.root)
+	if !found do return false
+
+	for path := dir;; path = filepath.dir(path) {
+		if real, ok := real_path(path); ok {
+			return real == root || is_within(real, root)
+		}
+		if path == filepath.dir(path) do return false
+	}
+}
+
+real_path :: proc(path: string) -> (string, bool) {
+	real := posix.realpath(strings.clone_to_cstring(path))
+	if real == nil do return "", false
+	defer posix.free(rawptr(real))
+	return strings.clone_from_cstring(real), true
 }
 
 resolve :: proc(link, value: string) -> string {
