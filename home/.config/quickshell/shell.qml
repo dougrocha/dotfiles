@@ -4,7 +4,6 @@ import qs.Modules.Bar
 import qs.Modules.Island
 import qs.Modules.Notifications
 import qs.Modules.Polkit
-import qs.Modules.Screensaver
 import qs.Modules.Screenshot
 import qs.Modules.TooltipOverlay
 import qs.Services
@@ -27,6 +26,4 @@ ShellRoot {
     PolkitDialog {}
 
     TooltipOverlay {}
-
-    Screensaver {}
 }
