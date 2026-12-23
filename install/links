@@ -39,6 +39,7 @@
 .config/matugen
 .config/quickshell
 .config/screensaver
+.config/systemd/user/*
 .config/user-dirs.dirs
 .config/uwsm
 .config/walker

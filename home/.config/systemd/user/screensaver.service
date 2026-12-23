@@ -1,0 +1,11 @@
+[Unit]
+Description=Screensaver
+Documentation=https://github.com/dougrocha/screensaver
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+ExecStart=%h/.local/bin/screensaver
+# The lock hooks wait for the stop, so a hung screensaver must not hold them up for long.
+TimeoutStopSec=2
