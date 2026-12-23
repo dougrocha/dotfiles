@@ -25,6 +25,14 @@ Singleton {
         stateFile.reload();
     }
 
+    function _giveUpIfStoppedWithoutStarting() {
+        if (apply.running || root._started || root._wanted === "")
+            return;
+        root._wanted = "";
+        root._failed = true;
+        root._fail("could not start " + apply.command[0]);
+    }
+
     function _fail(reason: string): void {
         console.warn("set-lighting failed:", reason);
         IslandActivities.alert("lighting", "warningCircle", "Case lights failed", 4, -1);
@@ -63,15 +71,7 @@ Singleton {
 
         onStarted: root._started = true
 
-        // A command that can't start never emits exited; running just drops
-        // back to false. Give up instead of pulsing forever.
-        onRunningChanged: {
-            if (apply.running || root._started || root._wanted === "")
-                return;
-            root._wanted = "";
-            root._failed = true;
-            root._fail("could not start " + apply.command[0]);
-        }
+        onRunningChanged: root._giveUpIfStoppedWithoutStarting()
 
         onExited: code => {
             const ran = apply.command[1];

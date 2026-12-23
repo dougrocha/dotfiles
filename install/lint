@@ -17,6 +17,10 @@ while IFS= read -r -d '' file; do
     [[ $first =~ $shebang ]] && scripts+=("$file")
 done < <(git ls-files -z)
 
-exec shellcheck --external-sources "$@" "${scripts[@]}"
+failed=0
+shellcheck --external-sources "$@" "${scripts[@]}" || failed=1
+home/.config/quickshell/qslint --all || failed=1
+templates/skills/check-skills || failed=1
+exit $failed
 
 # vim: ft=sh

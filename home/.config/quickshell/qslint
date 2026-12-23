@@ -1,0 +1,76 @@
+#!/bin/bash
+# Check QML files against the code and design rules that a script can prove. ./install/lint runs it on every file.
+# Usage: qslint [--all | file.qml ...]   (default: QML files changed since HEAD)
+set -uo pipefail
+shopt -s extglob
+
+QMLFORMAT=/usr/lib/qt6/bin/qmlformat
+
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+report() { echo "$1:$2: $3"; }
+
+# flag <file> <pattern> <what to do instead>
+flag() {
+  grep -nE -- "$2" "$1" | while IFS=: read -r n _; do report "$1" "$n" "$3"; done
+}
+
+if [[ ${1:-} == --all ]]; then
+  mapfile -t files < <(find . -name '*.qml' -printf '%P\n' | sort)
+elif (($#)); then
+  files=("${@#home/.config/quickshell/}")
+else
+  mapfile -t files < <({ git diff --name-only --relative HEAD -- '*.qml'; git ls-files --others --exclude-standard -- '*.qml'; } | sort -u)
+fi
+
+problems=$(for f in "${files[@]}"; do
+  [[ -f $f ]] || continue
+
+  [[ $f == Constants/* ]] || {
+    flag "$f" '"#[0-9a-fA-F]{3,8}"' "hex color; use a Theme token or Theme.withAlpha"
+    flag "$f" '^\s*([a-zA-Z]+\.)?(radius|pixelSize|duration|spacing|padding): *[1-9][0-9]*\s*$' "literal size or time; use a Theme token, or add one to Theme.qml"
+    flag "$f" 'font\.weight: *(Font\.|[0-9])' "literal font weight; use Theme.type.<role>.weight"
+  }
+  [[ $f == Constants/* ]] && flag "$f" '^import (qs\.Constants|"\.")' "Constants singletons can't import each other, the value is undefined; put it in Theme.qml"
+  [[ $f == @(Constants|Services)/* ]] && ! grep -q "^pragma Singleton" "$f" && report "$f" 1 "not a singleton; add 'pragma Singleton'"
+  [[ $f == Services/* ]] && flag "$f" '^import QtQuick\.(Layouts|Controls)' "layout in a service; put it in Modules or Components"
+
+  flag "$f" '^\s*//|[;{}),]\s*//' "comment; QML in this config has no comments"
+  flag "$f" 'PersistentProperties' "PersistentProperties; keep persistent data in SettingsService or FileView"
+  flag "$f" '^\s*command: *"[^"]' "command is a string, so the process never starts; use an array"
+  flag "$f" 'Visibilities\.(open|toggle|close|isOpen)\("' "panel name as a string; use Visibilities.names.<key>"
+  flag "$f" 'text: *"([^"]*[^a-zA-Z])?[Tt]ap([^a-zA-Z][^"]*)?"' "'tap' in UI text; say click"
+  flag "$f" 'text: *"[^"]*!"' "exclamation mark in UI text"
+  flag "$f" 'text: *"Loading' "describe the work, not the wait: 'Scanning for devices…'"
+  [[ $f == Services/Desktop.qml ]] || flag "$f" 'Hyprland\.(dispatch|refresh)|lastIpcObject' "Hyprland state or command; go through Services/Desktop.qml"
+  [[ $f == Components/PanelScroll.qml ]] || flag "$f" '^\s*(\w+: *)?Flickable *\{' "Flickable; use PanelScroll, which works out its own height cap"
+  [[ $f == Widgets/Tray* || $f == Modules/Notifications/NotificationCard.qml ]] || flag "$f" 'IconImage *\{' "app icon; show the app name as text instead"
+  [[ $f == Modules/Screenshot/* ]] || flag "$f" 'MouseArea *\{' "MouseArea; use TapHandler or HoverHandler (or a WheelHandler)"
+  flag "$f" '^\s*scale:.*[^.0-9]0?\.[0-9]|^\s*scale:.*[^0-9.]0([^.0-9]|$)' "scale start; grow from Theme.motion.scaleFrom (0.95), never from a literal or 0"
+  if [[ -x $QMLFORMAT ]] && ! "$QMLFORMAT" "$f" 2>/dev/null | cmp -s - "$f"; then
+    report "$f" 1 "not formatted; run: ./format $f"
+  fi
+
+  if grep -q 'delegate:' "$f" && ! grep -q 'pragma ComponentBehavior: Bound' "$f"; then
+    report "$f" 1 "has a delegate but no 'pragma ComponentBehavior: Bound'"
+  fi
+
+  awk -v f="$f" '
+    size &&!/SpringAnimation/ { print f ":" size ": size animation; use SizeMotion on <property> {}" }
+    { size = 0 }
+    /Behavior on (height|implicitHeight|implicitWidth|Layout\.preferred(Height|Width)) *\{/ { size = NR }
+    /^import / {
+      rank = $2 ~ /^Qt/ ? 0 : $2 ~ /^Quickshell/ ? 1 : $2 ~ /^qs\./ ? 2 : -1
+      if (rank >= 0 && rank < last) print f ":" NR ": import order is Qt, then Quickshell, then qs.*"
+      if (rank >= 0) last = rank
+    }
+    /IpcHandler *\{|PanelIpc *\{/ { ipc = depth + 1 }
+    ipc && depth >= ipc && /function [A-Za-z_]+\([^)]*\) *\{/ && !/\) *: *[A-Za-z]+ *\{/ {
+      print f ":" NR ": IpcHandler function has no types"
+    }
+    { depth += gsub(/\{/, "{") - gsub(/\}/, "}"); if (ipc && depth < ipc) ipc = 0 }
+  ' "$f"
+done)
+[[ -z $problems ]] || echo "$problems"
+n=$(grep -c . <<<"$problems")
+echo "qslint: ${#files[@]} files, $n problems"
+((n == 0))
