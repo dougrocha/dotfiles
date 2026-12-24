@@ -1,6 +1,6 @@
 # Notifications
 
-Do Not Disturb off (no bell in the bar), no panel open, no fullscreen window on the primary monitor, and the pointer away from the stack.
+Do Not Disturb off (no bell in the bar), no panel open, and the pointer away from the stack.
 
 | Do | What must happen |
 |---|---|
@@ -14,6 +14,7 @@ Do Not Disturb off (no bell in the bar), no panel open, no fullscreen window on 
 | Do Not Disturb on (the Focus tile in settings), then both kinds | Only the critical one shows. A click on the bell turns it off |
 | `-h int:value:50` | No card and no history: the Island shows progress |
 
+- Cards also show over a fullscreen window.
 - No card can also mean a rule: `notificationRules` in `~/.local/state/quickshell/settings.json`.
 - After a reload during a test, `qsv cleanup` can't close the restored cards. Click them.
 - With `-A`, `notify-send` waits for the click: run it in the background, and never as critical.

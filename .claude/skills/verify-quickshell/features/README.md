@@ -7,5 +7,8 @@ One file per feature. Drive every way in that a change touches; one that works d
 - [screenshot-quick.md](screenshot-quick.md): `super+ctrl+s`, and the text and QR capture
 - [screenshot-toolbar.md](screenshot-toolbar.md): `super+ctrl+alt+s`, its modes, options and countdown
 - [screenshot-fullscreen.md](screenshot-fullscreen.md): `super+shift+p`, the toast and the editor
+- [island.md](island.md): volume and mic feedback, posted activities, the recording indicator
+- [bar-and-tray.md](bar-and-tray.md): the bar over a fullscreen window, tray menus
+- [password.md](password.md): the polkit dialog. Read its warning first
 
-Not mapped, so say so: tray menus, the polkit dialog, Island recordings and posted activities, volume and mic feedback, the bar over a fullscreen window (`super+u` pins it), and video capture.
+Not mapped, so say so: song notices and playback, dragging tray icons, dragging the screenshot toast into an app, screen sharing, and what each settings tile does.
