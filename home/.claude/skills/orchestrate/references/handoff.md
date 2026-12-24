@@ -29,5 +29,3 @@ The worker starts with no memory of the conversation, so the handoff must stand 
 ```
 
 `handoff start` tells the worker where to write its report, so leave that out.
-
-If `one-build.sh` exists in the worktree folder, add this rule: run heavy builds through it, because other agents share the machine.
