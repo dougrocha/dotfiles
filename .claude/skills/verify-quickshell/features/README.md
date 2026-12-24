@@ -10,5 +10,8 @@ One file per feature. Drive every way in that a change touches; one that works d
 - [island.md](island.md): volume and mic feedback, posted activities, the recording indicator
 - [bar-and-tray.md](bar-and-tray.md): the bar over a fullscreen window, tray menus
 - [password.md](password.md): the polkit dialog. Read its warning first
+- [music.md](music.md): song notices and the music panel, with Cider
+- [sharing.md](sharing.md): screen sharing and the picker, with no other app
+- [settings-tiles.md](settings-tiles.md): what each settings tile switches
 
-Not mapped, so say so: song notices and playback, dragging tray icons, dragging the screenshot toast into an app, screen sharing, and what each settings tile does.
+Not mapped, so say so: sharing from Discord itself, and what a tray icon's own menu does.

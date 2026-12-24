@@ -10,5 +10,6 @@ Use a window of your own: `setsid -f ghostty --class=qsv.test.one -e sleep 900`,
 | `super+n` | The bar and the card show; Escape hides both |
 | `super+f` again | The old size and the normal bar |
 | Right click a tray icon, on either monitor | Its menu, on that monitor. Escape or the same click closes it |
+| Drag a tray icon (`qsv drag`) | The others make room, and `.tray.order` in `settings.json` follows |
 
 - A left click opens the app itself, with the user's messages on the screen. Tray menus quit apps: click nothing in them.

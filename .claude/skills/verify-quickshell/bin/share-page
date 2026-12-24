@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""A page that shows its own screen share and prints what it gets. Nothing leaves this computer. Close the window to end it."""
+import http.server
+import os
+import subprocess
+import tempfile
+import threading
+import urllib.parse
+
+PAGE = b"""<!doctype html><meta charset=utf-8><title>share-page</title>
+<style>body{font:20px monospace;background:#222;color:#eee}button,span{display:inline-block;width:260px;font:inherit;line-height:80px;text-align:center}span{outline:2px dashed}video{display:block;width:800px}</style>
+<button id=share>Share</button> <button id=end>Stop</button> <span id=target>drop here</span><pre id=lines></pre><video id=video autoplay muted></video>
+<script>
+const say = text => { lines.textContent = text; fetch("/say?" + encodeURIComponent(text)); };
+video.onresize = () => video.videoWidth && say(`receiving ${video.videoWidth}x${video.videoHeight}`);
+share.onclick = () => navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "monitor" } }).then(stream => video.srcObject = stream, error => say(error.name));
+end.onclick = () => { video.srcObject?.getTracks().forEach(track => track.stop()); video.srcObject = null; say("stopped"); };
+target.ondragover = event => event.preventDefault();
+target.ondrop = event => { event.preventDefault(); say("dropped " + [...event.dataTransfer.files].map(file => `${file.name} ${file.size}`).join(", ")); };
+</script>"""
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/say?"):
+            print(urllib.parse.unquote(self.path[5:]), flush=True)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(PAGE if self.path == "/" else b"")
+
+    def log_message(self, *args):
+        pass
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+    subprocess.run(
+        ["chromium", f"--user-data-dir={profile}", f"--app=http://127.0.0.1:{server.server_port}/", "--ozone-platform=wayland", "--test-type",
+         "--no-first-run", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--password-store=basic",
+         "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"],
+        env=os.environ | {"XDG_SESSION_TYPE": "wayland"}, stderr=subprocess.DEVNULL, check=False)
