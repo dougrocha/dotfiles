@@ -1,0 +1,91 @@
+#!/bin/bash
+# Runs one heavy command at a time across every agent and terminal, first come first served: one-build COMMAND ARGS...
+# The command runs at low priority. Stopping one-build stops the command too, so nothing builds outside the queue.
+# A one-build inside another runs at once, since its parent already holds the turn.
+set -uo pipefail
+
+(($#)) || { echo "usage: one-build COMMAND ARGS..." >&2; exit 2; }
+[[ -z ${ONE_BUILD_HELD:-} ]] || exec "$@"
+
+dir=${ONE_BUILD_DIR:-$HOME/.cache/one-build}
+lock=$dir/lock
+queue=$dir/queue
+mkdir -p "$queue" || exit 1
+ticket=$queue/$(printf '%020d' "$(date +%s%N)").$$
+job=
+
+# shellcheck disable=SC2329  # the EXIT trap runs it
+finish() {
+    local code=$?
+    trap '' INT TERM HUP
+    [[ -z $job ]] || stop_job
+    rm -f "$ticket"
+    [[ $(cat "$lock/pid" 2>/dev/null) != "$$" ]] || rm -rf "$lock"
+    exit "$code"
+}
+
+# The job is the leader of its own process group. Windows programs only end with taskkill, which takes their children.
+# shellcheck disable=SC2329  # finish runs it
+stop_job() {
+    local pid
+    if command -v taskkill >/dev/null; then
+        for pid in /proc/[0-9]*; do
+            [[ $(cat "$pid/pgid" 2>/dev/null) != "$job" ]] ||
+                MSYS_NO_PATHCONV=1 taskkill /F /T /PID "$(cat "$pid/winpid")" >/dev/null 2>&1
+        done
+    fi
+    kill -TERM -- "-$job" 2>/dev/null
+    wait "$job" 2>/dev/null
+}
+
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+
+# How many live tickets are before ours.
+count_ahead() {
+    local t
+    ahead=0
+    for t in "$queue"/*; do
+        [[ $t != "$ticket" ]] || return
+        if kill -0 "${t##*.}" 2>/dev/null; then
+            ahead=$((ahead + 1))
+        else
+            rm -f "$t"
+        fi
+    done
+}
+
+# A job whose one-build was killed outright still holds the turn until it ends.
+held() {
+    kill -0 "$(cat "$lock/pid" 2>/dev/null || echo gone)" 2>/dev/null ||
+        kill -0 -- "-$(cat "$lock/job" 2>/dev/null || echo gone)" 2>/dev/null
+}
+
+: >"$ticket"
+told=0
+while true; do
+    count_ahead
+    if ((ahead == 0)); then
+        ! mkdir "$lock" 2>/dev/null || break
+        [[ -s $lock/pid ]] || sleep 2
+        held || { rm -rf "$lock"; continue; }
+    fi
+    ((told++)) || echo "one-build: waiting, $ahead ahead in the queue" >&2
+    # Far back in a long queue there is no need to look every second.
+    sleep "$((ahead < 1 ? 1 : ahead > 5 ? 5 : ahead))" &
+    wait $!
+done
+echo $$ >"$lock/pid"
+rm -f "$ticket"
+
+export ONE_BUILD_HELD=$$
+set -m
+nice -n 10 "$@" &
+job=$!
+set +m
+echo "$job" >"$lock/job"
+wait "$job"
+code=$?
+job=
+exit "$code"

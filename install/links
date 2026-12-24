@@ -27,6 +27,7 @@
 
 [darwin]
 .config/ghostty/config-macos
+.local/bin/one-build
 
 [linux]
 .config/chromium-flags.conf
