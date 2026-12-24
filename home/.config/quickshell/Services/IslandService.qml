@@ -15,6 +15,20 @@ Singleton {
         return known && differs;
     }
 
+    readonly property var _readySink: AudioService.sink?.ready ? AudioService.sink : null
+    readonly property var _readySource: AudioService.source?.ready ? AudioService.source : null
+
+    on_ReadySinkChanged: {
+        if (!_readySink)
+            return;
+        lastSeen["volume"] = AudioService.volume;
+        lastSeen["muted"] = AudioService.muted;
+    }
+    on_ReadySourceChanged: {
+        if (_readySource)
+            lastSeen["sourceMuted"] = AudioService.sourceMuted;
+    }
+
     property string osdMode: ""
     property real osdLevel: 0
     property bool osdMuted: false
@@ -50,7 +64,7 @@ Singleton {
         target: AudioService.source?.audio ?? null
         function onMutedChanged() {
             if (root.changed("sourceMuted", AudioService.sourceMuted) && !Visibilities.isOpen(Visibilities.names.sound))
-                root.flashOsd("mic", AudioService.sourceVolume, AudioService.sourceMuted, "Live");
+                root.flashOsd("mic", AudioService.sourceVolume, AudioService.sourceMuted, AudioService.sourceMuted ? "Muted" : "Live");
         }
     }
 
@@ -300,6 +314,10 @@ Singleton {
     function pillTapped(): void {
         if (mode !== modes.music && current?.kind === kinds.posted) {
             IslandActivities.dismiss(current.id);
+            return;
+        }
+        if (mode !== modes.music && current?.kind === kinds.recording) {
+            toggleRecordingDetails();
             return;
         }
         Visibilities.open(Visibilities.names.music);

@@ -16,13 +16,6 @@ IslandPane {
         RecordingDot {
             anchors.verticalCenter: parent.verticalCenter
             pulsing: pane.shown
-
-            TapHandler {
-                onTapped: IslandService.toggleRecordingDetails()
-            }
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
-            }
         }
 
         Text {
@@ -32,13 +25,6 @@ IslandPane {
             font.pixelSize: Theme.type.body.size
             font.family: Theme.font.ui
             font.weight: Theme.type.title.weight
-
-            TapHandler {
-                onTapped: IslandService.toggleRecordingDetails()
-            }
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
-            }
         }
     }
 }

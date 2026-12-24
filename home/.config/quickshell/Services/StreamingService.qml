@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 Singleton {
@@ -46,12 +47,45 @@ Singleton {
         };
     }
 
-    readonly property bool isRecordingScreen: screenState.recording
+    property bool _recorderRuns: false
+    property bool _lookAgain: false
+
+    readonly property bool isRecordingScreen: screenState.recording || _recorderRuns
     readonly property bool isScreenshare: screenState.streaming
     readonly property list<string> screenAccessApps: screenState.apps
 
     function stopRecording(): void {
         Quickshell.execDetached(["toggle-recording"]);
+    }
+
+    Process {
+        id: recorder
+
+        running: true
+        command: ["sh", "-c", "for _ in 1 2 3 4 5 6 7 8 9 10; do pid=$(pgrep -nx gpu-screen-reco) && break; sleep 0.1; done; [ \"$pid\" ] || exit 0; echo found; exec tail -s 0.2 --pid=\"$pid\" -f /dev/null"]
+
+        stdout: SplitParser {
+            onRead: root._recorderRuns = true
+        }
+
+        onExited: {
+            root._recorderRuns = false;
+            if (!root._lookAgain)
+                return;
+            root._lookAgain = false;
+            recorder.running = true;
+        }
+    }
+
+    IpcHandler {
+        target: "recording"
+
+        function started(): void {
+            if (recorder.running)
+                root._lookAgain = true;
+            else
+                recorder.running = true;
+        }
     }
 
     PwObjectTracker {
