@@ -1,0 +1,140 @@
+#!/bin/bash
+# Run one task per Claude worker, each in its own Rex tab and git worktree.
+set -euo pipefail
+
+usage() {
+    cat <<'USAGE'
+handoff path BRANCH           print where to write the handoff for BRANCH
+handoff start BRANCH [FROM]   make the worktree and tab, and start the worker
+handoff status                list open tasks
+handoff inbox                 list your open PRs in all your repos
+handoff wait NAME...          block until one task reports (1 if its pane closed)
+handoff send NAME TEXT        send changes to the worker and clear its report
+handoff close NAME            close the tab and remove the clean worktree
+
+NAME is <repo>-<last part of BRANCH>.
+Settings: HANDOFF_ROOT (~/dev/wt), HANDOFF_MAX (2), HANDOFF_MODEL (opus),
+HANDOFF_EFFORT (medium)
+USAGE
+}
+
+root=${HANDOFF_ROOT:-$HOME/dev/wt}
+dir=$root/.handoffs
+
+die() { echo "handoff: $*" >&2; exit 1; }
+
+# Rex and Claude are native programs, so Git Bash paths need converting.
+native() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
+
+name_for() {
+    local common
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || die "run this inside the repo"
+    echo "$(basename "$(dirname "$common")")-${1##*/}"
+}
+
+load() {
+    [[ -f $dir/$1.state ]] || die "no open task named $1"
+    { read -r block; read -r window; read -r base; } <"$dir/$1.state"
+}
+
+first_id() { grep -oE "\"$1:[0-9a-f-]+\"" | head -1 | tr -d '"'; }
+
+start() {
+    local branch=$1 from=${2:-HEAD} name tree open json block window base prompt
+    name=$(name_for "$branch")
+    tree=$root/$name
+    [[ -n ${REX_BLOCK:-} ]] || die "not inside a Rex terminal"
+    [[ -s $dir/$name.md ]] || die "write the handoff first: $dir/$name.md"
+    [[ ! -e $tree ]] || die "$tree already exists"
+    open=$(find "$dir" -name '*.state' | wc -l)
+    ((open < ${HANDOFF_MAX:-2})) || die "$((open)) tasks are open, the limit is ${HANDOFF_MAX:-2}"
+
+    base=$(git rev-parse --verify "$from^{commit}")
+    git worktree add -q -b "$branch" "$tree" "$base"
+    rm -f "$dir/$name.report.md"
+
+    prompt="Read $(native "$dir")/$name.md and do that task in the current directory. Do not commit. As your last step, write a report to $(native "$dir")/$name.report.md with what changed, the proof command with its real output, and anything you are unsure about."
+    json=$(rex window new "$name" -c "$(native "$tree")" --focus=false --json -- \
+        claude --name "$name" --model "${HANDOFF_MODEL:-opus}" --effort "${HANDOFF_EFFORT:-medium}" \
+        --add-dir "$(native "$dir")" -- "$prompt") || die "Rex did not open the tab; the worktree is at $tree"
+    block=$(first_id block <<<"$json")
+    window=$(first_id window <<<"$json")
+    printf '%s\n' "$block" "$window" "$base" >"$dir/$name.state"
+    echo "$name started in $tree"
+}
+
+status() {
+    local state name tree report block window base
+    for state in "$dir"/*.state; do
+        [[ -e $state ]] || { echo "no open tasks"; return; }
+        name=$(basename "$state" .state)
+        tree=$root/$name
+        load "$name"
+        report=working
+        [[ -s $dir/$name.report.md ]] && report=reported
+        echo "$name  $report  $(git -C "$tree" status --short | wc -l | tr -d ' ') changed  $(git -C "$tree" rev-list --count "$base..HEAD") commits  $block"
+    done
+}
+
+inbox() {
+    gh search prs --author=@me --owner=@me --state=open --limit 50 \
+        --json repository,number,title,isDraft,url \
+        --jq 'if length == 0 then "no open PRs" else .[] | "\(.repository.name)#\(.number)\(if .isDraft then " (draft)" else "" end)  \(.title)  \(.url)" end'
+}
+
+wait_for() {
+    local name misses=0 block window base
+    for name in "$@"; do load "$name"; done
+    while true; do
+        for name in "$@"; do
+            if [[ -s $dir/$name.report.md ]]; then
+                echo "$name reported: $dir/$name.report.md"
+                return
+            fi
+            load "$name"
+            if rex block inspect "$block" --json >/dev/null 2>&1; then
+                misses=0
+            elif ((++misses >= 3)); then
+                die "$name has no report and its pane is gone"
+            fi
+        done
+        sleep 5
+    done
+}
+
+send() {
+    local block window base
+    load "$1"
+    rm -f "$dir/$1.report.md"
+    rex send --submit -b "$block" "$2 When you finish, write the report again."
+}
+
+close() {
+    local tree=$root/$1 block window base
+    load "$1"
+    [[ -z $(git -C "$tree" status --porcelain) ]] || die "$tree has uncommitted work"
+    local repo
+    repo=$(dirname "$(git -C "$tree" rev-parse --path-format=absolute --git-common-dir)")
+    rex window close "$window" >/dev/null 2>&1 || true
+    # Windows cannot delete a folder until the programs in it have exited.
+    for _ in 1 2 3 4 5; do
+        sleep 1
+        git -C "$repo" worktree remove "$tree" 2>/dev/null && break
+    done
+    [[ ! -e $tree ]] || die "the tab is closed, but $tree could not be removed"
+    rm -f "$dir/$1.state"
+    echo "$1 closed, branch kept"
+}
+
+mkdir -p "$dir"
+case ${1:-}:$# in
+path:2) echo "$dir/$(name_for "$2").md" ;;
+start:2 | start:3) start "${@:2}" ;;
+status:1) status ;;
+inbox:1) inbox ;;
+wait:1) die "wait needs a task name" ;;
+wait:*) wait_for "${@:2}" ;;
+send:3) send "$2" "$3" ;;
+close:2) close "$2" ;;
+*) usage; exit 2 ;;
+esac
