@@ -177,7 +177,7 @@ IslandPane {
                     anchors.right: remainingLabel.left
                     anchors.leftMargin: Theme.space.md
                     anchors.rightMargin: Theme.space.md
-                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height
                     from: 0
                     to: IslandService.duration > 0 ? IslandService.duration : 1
                     boundValue: IslandService.position

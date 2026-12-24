@@ -7,52 +7,23 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    readonly property var screenState: {
-        let foundStreaming = false;
-        let foundRecording = false;
-        const apps = [];
-        for (const node of Pipewire.nodes.values) {
-            const props = node?.properties;
-            if (!props)
-                continue;
+    readonly property bool isScreenshare: Pipewire.nodes.values.some(node => node?.name === root._portalName)
+    readonly property list<string> screenAccessApps: {
+        const names = Pipewire.linkGroups.values.filter(group => group.source?.name === root._portalName && group.target).map(group => root._appName(group.target.name));
+        return names.filter((name, index) => names.indexOf(name) === index);
+    }
 
-            const mediaName = props["media.name"] || "";
-            const appName = props["application.name"] || "";
-            const clientName = props["client.name"] || "";
-            const binary = props["application.process.binary"] || "";
+    readonly property string _portalName: "xdg-desktop-portal-hyprland"
 
-            if (binary.includes("gpu-screen-recorder"))
-                foundRecording = true;
-
-            if (mediaName.includes("xdph-streaming"))
-                foundStreaming = true;
-
-            if (mediaName.includes("webrtc")) {
-                const appToAdd = appName || clientName || "Discord";
-                if (!apps.includes(appToAdd))
-                    apps.push(appToAdd);
-            }
-
-            if (appName && !appName.includes("input")) {
-                if (mediaName.includes("xdph") || mediaName.includes("Screen") || mediaName.includes("screen") || mediaName.includes("RecordStream")) {
-                    if (!apps.includes(appName))
-                        apps.push(appName);
-                }
-            }
-        }
-        return {
-            recording: foundRecording,
-            streaming: foundStreaming,
-            apps: apps
-        };
+    function _appName(nodeName) {
+        const entry = DesktopEntries.heuristicLookup(nodeName) ?? DesktopEntries.heuristicLookup(nodeName.split("-")[0]);
+        return entry?.name ?? nodeName;
     }
 
     property bool _recorderRuns: false
     property bool _lookAgain: false
 
-    readonly property bool isRecordingScreen: screenState.recording || _recorderRuns
-    readonly property bool isScreenshare: screenState.streaming
-    readonly property list<string> screenAccessApps: screenState.apps
+    readonly property bool isRecordingScreen: _recorderRuns || Pipewire.nodes.values.some(node => node?.properties?.["application.process.binary"]?.includes("gpu-screen-recorder"))
 
     function stopRecording(): void {
         Quickshell.execDetached(["toggle-recording"]);

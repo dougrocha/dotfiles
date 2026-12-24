@@ -81,6 +81,7 @@ Rectangle {
 
     TapHandler {
         id: tap
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.tapped()
     }
 
