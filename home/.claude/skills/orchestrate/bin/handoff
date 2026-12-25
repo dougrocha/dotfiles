@@ -37,6 +37,21 @@ load() {
     { read -r block; read -r window; read -r base; } <"$dir/$1.state"
 }
 
+# A new worktree has empty submodule folders. This fills them from the main checkout's copy.
+fill_submodules() {
+    local tree=$1 common name path
+    [[ -f $tree/.gitmodules ]] || return 0
+    common=$(git rev-parse --path-format=absolute --git-common-dir)
+    while read -r name path; do
+        name=${name#submodule.}
+        name=${name%.path}
+        local from=()
+        [[ -d $common/modules/$name ]] && from=(--reference "$common/modules/$name")
+        git -C "$tree" submodule --quiet update --init ${from[@]+"${from[@]}"} -- "$path" ||
+            die "could not fill $path in $tree"
+    done < <(git config -f "$tree/.gitmodules" --get-regexp '^submodule\..*\.path$')
+}
+
 first_id() { grep -oE "\"$1:[0-9a-f-]+\"" | head -1 | tr -d '"'; }
 
 start() {
@@ -51,6 +66,7 @@ start() {
 
     base=$(git rev-parse --verify "$from^{commit}")
     git worktree add -q -b "$branch" "$tree" "$base"
+    fill_submodules "$tree"
     rm -f "$dir/$name.report.md"
 
     prompt="Read $(native "$dir")/$name.md and do that task in the current directory. Do not commit. As your last step, write a report to $(native "$dir")/$name.report.md with what changed, the proof command with its real output, and anything you are unsure about."
@@ -83,18 +99,20 @@ inbox() {
 }
 
 wait_for() {
-    local name misses=0 block window base
-    for name in "$@"; do load "$name"; done
+    local name i misses=() block window base
+    for name in "$@"; do load "$name"; misses+=(0); done
     while true; do
+        i=-1
         for name in "$@"; do
+            i=$((i + 1))
             if [[ -s $dir/$name.report.md ]]; then
                 echo "$name reported: $dir/$name.report.md"
                 return
             fi
             load "$name"
             if rex block inspect "$block" --json >/dev/null 2>&1; then
-                misses=0
-            elif ((++misses >= 3)); then
+                misses[i]=0
+            elif ((++misses[i] >= 3)); then
                 die "$name has no report and its pane is gone"
             fi
         done
@@ -105,24 +123,33 @@ wait_for() {
 send() {
     local block window base
     load "$1"
-    rm -f "$dir/$1.report.md"
-    rex send --submit -b "$block" "$2 When you finish, write the report again."
+    rex block inspect "$block" --json >/dev/null 2>&1 || die "the pane of $1 is closed; its report is kept"
+    # Moved, not deleted, so a failed send loses nothing.
+    [[ ! -e $dir/$1.report.md ]] || mv "$dir/$1.report.md" "$dir/$1.report.old"
+    rex send --submit -b "$block" "$2 When you finish, write the report again." || {
+        [[ ! -e $dir/$1.report.old ]] || mv "$dir/$1.report.old" "$dir/$1.report.md"
+        die "could not reach $1; its report is kept"
+    }
 }
 
 close() {
-    local tree=$root/$1 block window base
+    local tree=$root/$1 force=() error block window base
     load "$1"
     [[ -z $(git -C "$tree" status --porcelain) ]] || die "$tree has uncommitted work"
+    # Git refuses to remove any worktree that has submodules, even a clean one. The line above proved it clean.
+    [[ ! -f $tree/.gitmodules ]] || force=(--force)
     local repo
     repo=$(dirname "$(git -C "$tree" rev-parse --path-format=absolute --git-common-dir)")
     rex window close "$window" >/dev/null 2>&1 || true
     # Windows cannot delete a folder until the programs in it have exited.
     for _ in 1 2 3 4 5; do
         sleep 1
-        git -C "$repo" worktree remove "$tree" 2>/dev/null && break
+        git -C "$repo" worktree remove ${force[@]+"${force[@]}"} "$tree" 2>"$dir/$1.error" && break
     done
-    [[ ! -e $tree ]] || die "the tab is closed, but $tree could not be removed"
-    rm -f "$dir/$1.state"
+    error=$(cat "$dir/$1.error")
+    rm -f "$dir/$1.error"
+    [[ ! -e $tree ]] || die "the tab is closed, but $tree could not be removed: $error"
+    rm -f "$dir/$1.state" "$dir/$1.report.old"
     echo "$1 closed, branch kept"
 }
 
