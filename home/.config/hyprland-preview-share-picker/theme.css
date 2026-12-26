@@ -9,7 +9,7 @@
 
 * {
     all: unset;
-    font-family: "Noto Sans";
+    font-family: "JetBrainsMono Nerd Font Propo";
     font-size: 14px;
     color: @text;
 }
