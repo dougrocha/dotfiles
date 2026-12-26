@@ -120,7 +120,6 @@ Singleton {
     readonly property QtObject stroke: QtObject {
         readonly property color hairline: root.withAlpha(root.text.primary, 0.10)
         readonly property color strong: root.withAlpha(root.text.primary, 0.16)
-        readonly property color accent: root.accent
     }
 
     readonly property QtObject bar: QtObject {
@@ -134,10 +133,6 @@ Singleton {
         readonly property real tintMid: 0.12
     }
 
-    readonly property QtObject dialog: QtObject {
-        readonly property int width: 400
-    }
-
     readonly property QtObject row: QtObject {
         readonly property int menu: 36
         readonly property int action: 32
@@ -145,7 +140,6 @@ Singleton {
         readonly property int compact: 26
         readonly property int button: 36
         readonly property int inset: 6
-        readonly property int gap: 10
     }
 
     readonly property QtObject radius: QtObject {
@@ -167,7 +161,6 @@ Singleton {
     }
 
     readonly property QtObject icon: QtObject {
-        readonly property int xxs: 12
         readonly property int xs: 14
         readonly property int sm: 16
         readonly property int md: 18
@@ -188,8 +181,6 @@ Singleton {
         readonly property int nudge: 4
         readonly property real scaleFrom: 0.95
         readonly property real pressScale: 0.94
-        readonly property int shakeDistance: 8
-        readonly property int shakeCycles: 3
         readonly property real springStiffness: 4.5
         readonly property real springDamping: 0.36
         readonly property real springEpsilon: 0.25
@@ -198,10 +189,6 @@ Singleton {
     readonly property QtObject type: QtObject {
         readonly property QtObject display: QtObject {
             readonly property int size: 21
-            readonly property int weight: Font.Medium
-        }
-        readonly property QtObject heading: QtObject {
-            readonly property int size: 17
             readonly property int weight: Font.Medium
         }
         readonly property QtObject title: QtObject {
