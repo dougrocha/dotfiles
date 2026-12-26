@@ -14,6 +14,7 @@ Item {
     required property var screen
     property bool autoHide: false
     readonly property Item settingsButton: settingsButtonItem
+    readonly property Item songTitle: songTitleItem
     readonly property Item volumeIndicator: volumeIndicatorItem
     readonly property Item bluetoothIndicator: bluetoothIndicatorItem
     readonly property Item clockButton: clockButtonItem
@@ -63,6 +64,10 @@ Item {
         anchors.rightMargin: Theme.bar.edgeMargin
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.space.xxs
+
+        SongTitle {
+            id: songTitleItem
+        }
 
         TraySection {
             id: traySection

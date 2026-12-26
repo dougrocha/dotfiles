@@ -8,7 +8,6 @@ Row {
     property bool shown: true
     property string activity: "idle"
     property var record: null
-    property bool revealed: true
 
     height: Theme.island.lineHeight
     spacing: Theme.space.md
@@ -24,16 +23,8 @@ Row {
     Item {
         anchors.verticalCenter: parent.verticalCenter
         visible: compact.activity !== "idle"
-        width: compact.activity === "music" ? music.implicitWidth : compact.activity === "recording" ? recording.implicitWidth : compact.activity === "posted" ? posted.implicitWidth : 0
+        width: compact.activity === "recording" ? recording.implicitWidth : compact.activity === "posted" ? posted.implicitWidth : 0
         height: parent.height
-
-        CompactMusic {
-            id: music
-
-            anchors.verticalCenter: parent.verticalCenter
-            shown: compact.activity === "music"
-            revealed: compact.revealed
-        }
 
         CompactPosted {
             id: posted
