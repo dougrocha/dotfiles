@@ -106,10 +106,8 @@ Singleton {
     readonly property color accent: root.palette.accent
     readonly property color accentText: root.palette.accentText
     readonly property color danger: root.palette.danger
-    readonly property color dangerText: root.foregroundFor(root.danger)
     readonly property color caution: root.palette.caution
     readonly property color shadow: "#000000"
-    readonly property color knob: "#ffffff"
     readonly property list<color> markupInks: ["#e53935", "#ffcc00", "#007aff", "#ffffff", "#111111"]
 
     readonly property QtObject fill: QtObject {
@@ -138,7 +136,6 @@ Singleton {
 
     readonly property QtObject panel: QtObject {
         readonly property int rowBleed: root.space.xl - root.row.inset
-        readonly property real visibleRows: 4.5
     }
 
     readonly property QtObject toast: QtObject {
@@ -150,10 +147,8 @@ Singleton {
     }
 
     readonly property QtObject row: QtObject {
-        readonly property int tile: 44
         readonly property int menu: 36
         readonly property int action: 32
-        readonly property int separator: 17
         readonly property int control: 28
         readonly property int compact: 26
         readonly property int badge: 20
@@ -163,10 +158,7 @@ Singleton {
     }
 
     readonly property QtObject control: QtObject {
-        readonly property int switchWidth: 34
-        readonly property int switchHeight: 18
         readonly property int track: 4
-        readonly property int volumeHeight: 22
     }
 
     readonly property QtObject radius: QtObject {
