@@ -45,12 +45,6 @@ Variants {
             }
         }
 
-        PopupGrab {
-            windows: [overlay]
-            active: overlay.visible && Visibilities.isOpen(Visibilities.names.music)
-            onDismissed: Visibilities.close(Visibilities.names.music)
-        }
-
         Item {
             id: slide
             width: parent.width

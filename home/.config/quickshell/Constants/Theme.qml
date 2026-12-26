@@ -130,6 +130,7 @@ Singleton {
         readonly property int plateRadius: root.radius.small
         readonly property int platePadding: root.space.sm
         readonly property int edgeMargin: root.space.md
+        readonly property int songMaxWidth: 200
         readonly property real tintTop: 0.25
         readonly property real tintMid: 0.12
     }
@@ -139,6 +140,7 @@ Singleton {
         readonly property int padding: root.space.xl
         readonly property int rowBleed: padding - root.row.inset
         readonly property int menuWidth: 240
+        readonly property int artSize: 72
         readonly property real visibleRows: 4.5
     }
 
@@ -162,19 +164,12 @@ Singleton {
         readonly property int compactHeight: root.topBarHeight - 8
         readonly property int compactPadding: 28
         readonly property int lineHeight: 20
-        readonly property int inset: root.space.xl
         readonly property int detailsPadding: 12
-        readonly property int noticeWidth: 380
-        readonly property int panelWidth: 380
-        readonly property int artSize: 72
-        readonly property int titleMaxWidth: 360
         readonly property int alertTextMaxWidth: 320
         readonly property int alertTrackWidth: 80
         readonly property int dot: 8
         readonly property int stopHeight: 24
         readonly property int stopPadding: 24
-        readonly property int noticeBlur: 48
-        readonly property int glowBlur: 40
     }
 
     readonly property QtObject row: QtObject {
@@ -198,7 +193,6 @@ Singleton {
     }
 
     readonly property QtObject radius: QtObject {
-        readonly property int island: 24
         readonly property int surface: 16
         readonly property int hud: 12
         readonly property int row: 10
@@ -233,7 +227,6 @@ Singleton {
         readonly property int normal: 200
         readonly property int slow: 320
         readonly property int pulse: 800
-        readonly property int marqueePause: 2000
         readonly property int easeStandard: Easing.OutCubic
         readonly property int easeExit: Easing.InCubic
         readonly property int easeSmooth: Easing.InOutQuad

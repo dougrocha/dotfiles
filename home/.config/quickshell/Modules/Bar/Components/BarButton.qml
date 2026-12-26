@@ -1,0 +1,66 @@
+import QtQuick
+import qs.Components
+import qs.Constants
+
+Item {
+    id: root
+
+    property string label: ""
+    property bool open: false
+    property real maxWidth: Infinity
+    property string tooltipText: ""
+    default property alias leading: leadingSlot.data
+
+    signal tapped
+
+    implicitWidth: Math.min(maxWidth, row.implicitWidth + Theme.space.md * 2)
+    implicitHeight: Theme.topBarHeight
+
+    BarPlate {
+        color: root.open || tap.pressed ? Theme.fill.press : hover.hovered ? Theme.fill.hover : Theme.withAlpha(Theme.fill.hover, 0)
+    }
+
+    Row {
+        id: row
+
+        anchors.centerIn: parent
+        spacing: Theme.space.sm
+
+        Row {
+            id: leadingSlot
+
+            anchors.verticalCenter: parent.verticalCenter
+            visible: children.length > 0
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.maxWidth - Theme.space.md * 2)
+            text: root.label
+            textFormat: Text.PlainText
+            maximumLineCount: 1
+            elide: Text.ElideRight
+            color: Theme.text.primary
+            font.family: Theme.font.mono
+            font.pixelSize: Theme.type.mono.size
+            font.weight: Theme.type.mono.weight
+        }
+    }
+
+    HoverHandler {
+        id: hover
+        cursorShape: Qt.PointingHandCursor
+    }
+
+    TapHandler {
+        id: tap
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onTapped: root.tapped()
+    }
+
+    Tooltip {
+        targetItem: root
+        text: root.tooltipText
+        hovered: hover.hovered
+    }
+}

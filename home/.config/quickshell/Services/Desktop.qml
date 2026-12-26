@@ -124,13 +124,6 @@ Singleton {
         return Geometry.visibleWindows(Hyprland.toplevels.values, Hyprland.monitors.values);
     }
 
-    function isShowing(name: string): bool {
-        return Hyprland.monitors.values.some(monitor => {
-            const state = monitor.lastIpcObject;
-            return [state?.activeWorkspace, state?.specialWorkspace].some(workspace => workspace && workspace.id !== 0 && workspace.name === name);
-        });
-    }
-
     function _isBrowser(windowClass) {
         if (root._browserClasses.includes(windowClass))
             return true;

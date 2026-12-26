@@ -86,6 +86,15 @@ Variants {
         LazyLoader {
             active: topBar.primary
 
+            MusicPopup {
+                anchor.window: topBar
+                trigger: content.songTitle
+            }
+        }
+
+        LazyLoader {
+            active: topBar.primary
+
             BluetoothPopup {
                 anchor.window: topBar
                 trigger: content.bluetoothIndicator

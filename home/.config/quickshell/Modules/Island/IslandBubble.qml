@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Widgets
 import qs.Components
 import qs.Constants
 import qs.Services
@@ -31,28 +30,6 @@ Rectangle {
         epsilon: 0.005
     }
 
-    ClippingRectangle {
-        anchors.fill: parent
-        anchors.margins: Theme.space.xs
-        radius: height / 2
-        color: "transparent"
-        visible: bubble.shownKind === "music" && IslandService.trackArtUrl !== ""
-
-        CrossfadeImage {
-            anchors.fill: parent
-            source: IslandService.trackArtUrl || ""
-        }
-    }
-
-    Text {
-        anchors.centerIn: parent
-        visible: bubble.shownKind === "music" && IslandService.trackArtUrl === ""
-        text: PhosphorIcons.musicNoteSimple
-        color: Theme.text.secondary
-        font.family: Theme.font.icon
-        font.pixelSize: Theme.icon.xs
-    }
-
     Text {
         anchors.centerIn: parent
         visible: bubble.shownKind === "posted"
@@ -73,6 +50,6 @@ Rectangle {
     }
     TapHandler {
         enabled: bubble.shown
-        onTapped: IslandService.bubbleTapped()
+        onTapped: IslandService.tapped(bubble.record)
     }
 }
