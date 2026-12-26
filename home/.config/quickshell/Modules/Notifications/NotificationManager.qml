@@ -118,7 +118,6 @@ Variants {
                         y: Theme.space.lg
                         width: delegateWrapper.width
                         modelData: delegateWrapper.modelData
-                        enabled: !delegateWrapper.leaving
                     }
                 }
             }
