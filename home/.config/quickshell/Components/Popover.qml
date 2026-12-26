@@ -22,8 +22,10 @@ PopupWindow {
     signal hidden
 
     onOpenChanged: {
-        if (!open)
+        if (!open) {
+            card.forceActiveFocus();
             return;
+        }
         opened();
         Qt.callLater(() => card.forceActiveFocus());
     }
@@ -63,7 +65,6 @@ PopupWindow {
         menu: root.menu
         pad: root.menu ? Theme.row.inset : Look.pad
         maxHeight: root.availableHeight
-        enabled: root.open
         opacity: presence.progress
         transform: Scale {
             xScale: presence.scale
