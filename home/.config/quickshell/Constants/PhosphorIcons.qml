@@ -22,7 +22,6 @@ Singleton {
     readonly property string caretDown: String.fromCodePoint(0xE136)
     readonly property string caretRight: String.fromCodePoint(0xE13A)
     readonly property string caretLeft: String.fromCodePoint(0xE138)
-    readonly property string caretUpDown: String.fromCodePoint(0xE140)
 
     readonly property string bellSlash: String.fromCodePoint(0xE0D4)
 
