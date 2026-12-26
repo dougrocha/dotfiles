@@ -8,8 +8,6 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property bool revealed: revealedOn(Desktop.primaryScreen)
-
     property bool _pinned: false
 
     function revealedOn(screen: var): bool {

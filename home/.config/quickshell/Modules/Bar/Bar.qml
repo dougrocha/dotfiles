@@ -56,6 +56,7 @@ Variants {
             y: topBar.revealed ? 0 : -height
             screen: topBar.modelData
             autoHide: topBar.autoHide
+            primary: topBar.primary
 
             Behavior on y {
                 NumberAnimation {

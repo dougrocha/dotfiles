@@ -13,6 +13,7 @@ Item {
 
     required property var screen
     property bool autoHide: false
+    property bool primary: true
     readonly property Item settingsButton: settingsButtonItem
     readonly property Item songTitle: songTitleItem
     readonly property Item volumeIndicator: volumeIndicatorItem
@@ -58,8 +59,14 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
     }
 
+    ClockButton {
+        id: clockButtonItem
+        anchors.centerIn: parent
+    }
+
     RowLayout {
         id: indicatorRow
+        visible: root.primary
         anchors.right: parent.right
         anchors.rightMargin: Theme.bar.edgeMargin
         anchors.verticalCenter: parent.verticalCenter
@@ -94,9 +101,5 @@ Item {
         }
 
         DoNotDisturbIndicator {}
-
-        ClockButton {
-            id: clockButtonItem
-        }
     }
 }

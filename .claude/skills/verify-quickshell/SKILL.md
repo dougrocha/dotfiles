@@ -29,7 +29,7 @@ Run `qsv doctor` first, and again when a result looks wrong.
 - Hyprland binds ignore `wtype`; only `qsv key` fires them.
 - `hyprctl dispatch` takes Lua here: `hyprctl dispatch 'hl.dsp.focus({ monitor = "DP-1" })'`, `'hl.dsp.workspace.toggle_special("discord")'`.
 - Focus follows the pointer, and the focused monitor decides some results. Set it first.
-- Panels are popups, not layers, so `qsv layers` doesn't list them. Prove them with a shot; a tooltip left under the pointer isn't a card. The music panel is part of the `qs.island` layer.
+- Panels are popups, not layers, so `qsv layers` doesn't list them. Prove them with a shot; a tooltip left under the pointer isn't a card.
 - In the settings panel, Log Out, Restart and Shut Down act on one click, with no question. Never click near them.
 - A new inline `component` name fails to hot reload with "is not a type" although the code is right. Put it in its own file, or ask the user to restart Quickshell.
 - `console.log` may not reach `qs log`. Write a temporary probe to a file under `~/.cache` with `Quickshell.execDetached`, and remove it.

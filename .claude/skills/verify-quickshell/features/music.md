@@ -4,10 +4,10 @@ Cider is on the special workspace (`super+s`). Note the queue, position and stat
 
 | Do | What must happen |
 |---|---|
-| Play | "Title - artist" on the Island |
-| Next song | A notice with the cover for 5 s. Its button skips and opens nothing; the rest of it opens the panel |
-| Next song with Cider on the screen | No notice |
-| Click the Island | The panel: cover, times that run, the buttons |
+| Play | The title before the tray icons of the primary bar, at most 200 px. It stays while paused |
+| Next song | The new title, no notice |
+| Click the title | The panel: cover, times that run, the buttons |
+| Close the player | No title. `super+period` says "Nothing playing" |
 | Click or drag the bar | `playerctl position` jumps there; the far end goes to the next song |
 | Back | The start of the song, or the song before within its first 3 s |
 

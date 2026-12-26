@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Constants
 import qs.Services
 import qs.Widgets
@@ -17,7 +16,7 @@ ClockWidget {
     }
 
     format: currentFormat
-    Layout.preferredHeight: Theme.topBarHeight
+    height: Theme.topBarHeight
     leftPadding: Theme.bar.platePadding + Theme.space.xxs
     rightPadding: Theme.bar.platePadding + Theme.space.xxs
     verticalAlignment: Text.AlignVCenter
