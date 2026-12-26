@@ -84,7 +84,7 @@
                     <style>
                       <class name="placeholder"></class>
                     </style>
-                    <property name="label">No Results</property>
+                    <property name="label">No results</property>
                     <property name="hexpand">true</property>
                     <property name="vexpand">true</property>
                     <property name="valign">0.5</property>
