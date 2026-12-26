@@ -1,17 +1,13 @@
 import QtQuick
 import qs.Constants
 
-Rectangle {
+Item {
     id: root
 
     property string glyph: ""
     property int glyphSize: Theme.type.title.size
-    property int box: 0
-    property bool filled: false
     property bool plate: false
     property bool open: false
-    property bool solid: false
-    property bool hoverFill: false
 
     property bool active: false
     property color restColor: plate ? Theme.text.primary : Theme.text.secondary
@@ -22,20 +18,11 @@ Rectangle {
 
     signal tapped
 
-    readonly property int side: filled ? 40 : box
     readonly property int plateWidth: Math.max(Theme.bar.plateHeight, glyphLabel.implicitWidth + Theme.bar.platePadding * 2)
 
-    implicitWidth: side > 0 ? side : plate ? plateWidth : glyphLabel.implicitWidth
-    implicitHeight: side > 0 ? side : Theme.topBarHeight
-    radius: filled || hoverFill ? width / 2 : 0
-    color: filled || (hoverFill && tap.pressed) ? Theme.fill.press : hoverFill && hover.hovered ? Theme.fill.hover : Theme.withAlpha(Theme.fill.press, 0)
-    scale: (plate || hoverFill) && tap.pressed ? Theme.motion.pressScale : 1
-
-    Behavior on color {
-        ColorAnimation {
-            duration: Theme.motion.fast
-        }
-    }
+    implicitWidth: plate ? plateWidth : glyphLabel.implicitWidth
+    implicitHeight: Theme.topBarHeight
+    scale: plate && tap.pressed ? Theme.motion.pressScale : 1
 
     Behavior on scale {
         NumberAnimation {
@@ -65,7 +52,7 @@ Rectangle {
         text: root.glyph
         color: root.active ? root.activeColor : hover.hovered ? root.hoverColor : root.restColor
         font.pixelSize: root.glyphSize
-        font.family: root.active || root.solid ? Theme.font.iconFill : Theme.font.icon
+        font.family: root.active ? Theme.font.iconFill : Theme.font.icon
 
         Behavior on color {
             ColorAnimation {

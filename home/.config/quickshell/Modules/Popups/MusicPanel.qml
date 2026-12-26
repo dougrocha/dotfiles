@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Widgets
-import qs.Components
 import qs.Constants
+import qs.Kit
 import qs.Services
 import "../../Constants/MathUtil.js" as MathUtil
 
@@ -11,14 +11,7 @@ Column {
     readonly property var player: MprisService.musicPlayer
     readonly property real duration: player?.lengthSupported ? player.length : 0
 
-    component TimeLabel: Text {
-        anchors.verticalCenter: parent.verticalCenter
-        color: Theme.text.tertiary
-        font.pixelSize: Theme.type.caption.size
-        font.family: Theme.font.ui
-    }
-
-    spacing: Theme.space.lg
+    spacing: Look.group
 
     Timer {
         interval: 250
@@ -28,38 +21,35 @@ Column {
         onTriggered: panel.player?.positionChanged()
     }
 
-    Text {
+    Label {
         visible: !panel.player
-        width: parent.width
+        color: Look.quiet
         text: "Nothing playing"
-        color: Theme.text.secondary
-        font.pixelSize: Theme.type.body.size
-        font.family: Theme.font.ui
-        horizontalAlignment: Text.AlignHCenter
     }
 
     Row {
         visible: panel.player
         width: parent.width
-        spacing: Theme.space.lg
+        spacing: Look.pad
 
         ClippingRectangle {
-            id: art
+            id: cover
 
-            width: Theme.panel.artSize
-            height: Theme.panel.artSize
-            radius: Theme.radius.control
-            color: Theme.colors.raised
+            width: Look.cover
+            height: Look.cover
+            radius: Look.radius
+            color: Look.hover
 
-            Text {
+            Icon {
                 anchors.centerIn: parent
+                visible: picture.status !== Image.Ready
                 text: PhosphorIcons.musicNoteSimple
-                color: Theme.text.tertiary
-                font.pixelSize: Theme.icon.xl
-                font.family: Theme.font.icon
+                font.pixelSize: Look.iconLarge
             }
 
             Image {
+                id: picture
+
                 anchors.fill: parent
                 source: panel.player?.trackArtUrl ?? ""
                 fillMode: Image.PreserveAspectCrop
@@ -69,108 +59,97 @@ Column {
 
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - art.width - parent.spacing
-            spacing: Theme.space.xxs
+            width: parent.width - cover.width - Look.pad
+            spacing: Look.tight
 
-            Text {
+            Label {
                 width: parent.width
-                text: panel.player?.trackTitle ?? ""
-                textFormat: Text.PlainText
-                color: Theme.text.primary
-                font.pixelSize: Theme.type.heading.size
-                font.family: Theme.font.ui
-                font.weight: Theme.type.heading.weight
-                elide: Text.ElideRight
+                kind: "title"
                 maximumLineCount: 1
+                text: panel.player?.trackTitle ?? ""
             }
 
-            Text {
+            Label {
                 width: parent.width
                 visible: text !== ""
-                text: panel.player?.trackArtist ?? ""
-                textFormat: Text.PlainText
-                color: Theme.text.secondary
-                font.pixelSize: Theme.type.body.size
-                font.family: Theme.font.ui
-                elide: Text.ElideRight
+                color: Look.quiet
                 maximumLineCount: 1
+                text: panel.player?.trackArtist ?? ""
             }
         }
     }
 
-    Item {
+    Column {
         visible: panel.player
         width: parent.width
-        height: Theme.row.badge
 
-        Timer {
-            id: seekDebounce
+        Item {
+            width: parent.width
+            height: Look.seekHeight
 
-            interval: 300
-        }
+            Timer {
+                id: seekDebounce
 
-        TimeLabel {
-            id: elapsed
+                interval: 300
+            }
 
-            anchors.left: parent.left
-            width: remaining.implicitWidth
-            text: MathUtil.clock(seek.value)
-        }
+            Label {
+                id: elapsed
 
-        StyledSlider {
-            id: seek
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(Look.elapsed, implicitWidth + Look.gap)
+                kind: "value"
+                text: MathUtil.clock(seek.position * panel.duration)
+            }
 
-            anchors.left: elapsed.right
-            anchors.right: remaining.left
-            anchors.leftMargin: Theme.space.md
-            anchors.rightMargin: Theme.space.md
-            height: parent.height
-            to: Math.max(1, panel.duration)
-            boundValue: panel.player?.position ?? 0
-            enabled: panel.player?.canSeek ?? false
-            holding: seekDebounce.running
-            trackColor: Theme.fill.strong
-            handleSize: 0
-            onPressedChanged: {
-                if (pressed)
-                    return;
-                MediaControlService.seek(value);
-                seekDebounce.start();
+            Slider {
+                id: seek
+
+                function commit(): void {
+                    MediaControlService.seek(position * panel.duration);
+                    seekDebounce.restart();
+                }
+
+                anchors.left: elapsed.right
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: (panel.player?.canSeek ?? false) && panel.duration > 0
+                holding: seekDebounce.running
+                value: panel.duration > 0 ? (panel.player?.position ?? 0) / panel.duration : 0
+                number: "-" + MathUtil.clock((1 - position) * panel.duration)
+                onMoved: {
+                    if (!pressed)
+                        commit();
+                }
+                onReleased: commit()
             }
         }
 
-        TimeLabel {
-            id: remaining
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            topPadding: Look.gap
+            spacing: Look.transport
 
-            anchors.right: parent.right
-            text: "-" + MathUtil.clock(panel.duration - seek.value)
-        }
-    }
+            Symbol {
+                solid: true
+                size: Look.iconSkip
+                text: PhosphorIcons.skipBack
+                onTapped: MediaControlService.previous()
+            }
 
-    Row {
-        visible: panel.player
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Theme.space.xl
+            Symbol {
+                solid: true
+                size: Look.iconLarge
+                text: panel.player?.isPlaying ? PhosphorIcons.pause : PhosphorIcons.play
+                onTapped: MediaControlService.playpause()
+            }
 
-        MediaControlButton {
-            anchors.verticalCenter: parent.verticalCenter
-            icon: PhosphorIcons.rewind
-            iconSize: Theme.icon.lg
-            onTapped: MediaControlService.previous()
-        }
-
-        MediaControlButton {
-            anchors.verticalCenter: parent.verticalCenter
-            icon: panel.player?.isPlaying ? PhosphorIcons.pause : PhosphorIcons.play
-            iconSize: Theme.icon.xl
-            onTapped: MediaControlService.playpause()
-        }
-
-        MediaControlButton {
-            anchors.verticalCenter: parent.verticalCenter
-            icon: PhosphorIcons.fastForward
-            iconSize: Theme.icon.lg
-            onTapped: MediaControlService.next()
+            Symbol {
+                solid: true
+                size: Look.iconSkip
+                text: PhosphorIcons.skipForward
+                onTapped: MediaControlService.next()
+            }
         }
     }
 }
