@@ -4,15 +4,15 @@ Rectangle {
     id: button
 
     property string label: ""
-    property string kind: ""
-    readonly property color ink: kind === "danger" ? Look.danger : Look.text
+    property bool danger: false
+    readonly property color ink: danger ? Look.danger : Look.text
 
     signal tapped
 
     implicitWidth: text.implicitWidth + Look.gap * 3
     implicitHeight: Look.rowHeight
     radius: Look.radius
-    color: Qt.alpha(ink, (kind === "" ? 0.07 : 0.15) + (state === "pressed" ? 0.12 : activeFocus ? 0.09 : state === "hover" ? 0.05 : 0))
+    color: Qt.alpha(ink, (danger ? 0.15 : 0.07) + (state === "pressed" ? 0.12 : activeFocus ? 0.09 : state === "hover" ? 0.05 : 0))
     opacity: enabled ? 1 : 0.4
     state: tap.pressed ? "pressed" : hover.hovered ? "hover" : ""
     activeFocusOnTab: enabled

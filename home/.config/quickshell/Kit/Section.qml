@@ -5,7 +5,7 @@ Column {
 
     property string title: ""
     property string empty: ""
-    property bool line: title === ""
+    readonly property bool line: title === ""
     default property alias content: rows.data
 
     width: parent?.width ?? 0

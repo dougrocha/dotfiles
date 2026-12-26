@@ -65,7 +65,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: device.asking
                     height: Look.buttonSmall
-                    kind: "danger"
+                    danger: true
                     label: "Forget"
                     onTapped: {
                         panel.forceActiveFocus();

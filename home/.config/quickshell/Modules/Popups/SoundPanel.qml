@@ -11,8 +11,8 @@ Column {
 
     spacing: Look.group
 
-    component Level: Row {
-        id: level
+    component VolumeRow: Row {
+        id: volumeRow
 
         required property string icon
         required property real volume
@@ -27,15 +27,15 @@ Column {
         Symbol {
             id: mute
 
-            text: level.icon
-            onTapped: level.muteToggled()
+            text: volumeRow.icon
+            onTapped: volumeRow.muteToggled()
         }
 
         Slider {
             width: parent.width - mute.width - Look.gap
-            value: level.volume
-            number: level.muted ? "muted" : Math.round(value * 100) + "%"
-            onMoved: value => level.moved(value)
+            value: volumeRow.volume
+            number: volumeRow.muted ? "muted" : Math.round(value * 100) + "%"
+            onMoved: value => volumeRow.moved(value)
         }
     }
 
@@ -47,7 +47,7 @@ Column {
     Section {
         title: "Output"
 
-        Level {
+        VolumeRow {
             icon: AudioService.speakerGlyph(AudioService.volume, AudioService.muted)
             volume: AudioService.volume
             muted: AudioService.muted
@@ -75,7 +75,7 @@ Column {
     Section {
         title: "Input"
 
-        Level {
+        VolumeRow {
             icon: AudioService.sourceMuted ? PhosphorIcons.microphoneSlash : PhosphorIcons.microphone
             volume: AudioService.sourceVolume
             muted: AudioService.sourceMuted
