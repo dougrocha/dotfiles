@@ -96,7 +96,7 @@ def main():
     for path in (WALKER, SHARE_PICKER):
         path.write_text(css)
     theme = {"image": seed["image"]}
-    theme |= {name: palette[name] for name in ("text", "subtext", "accent")}
+    theme |= {name: palette[name] for name in ("surface", "text", "subtext", "accent", "danger")}
     SCREENSAVER.write_text("".join(f"{name} = {value}\n" for name, value in theme.items()))
 
 
