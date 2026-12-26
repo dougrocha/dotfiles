@@ -69,6 +69,7 @@ Item {
         }
 
         PanelScroll {
+            bleed: root.bleed
             visible: root.hasHistory
 
             NotificationHistory {
