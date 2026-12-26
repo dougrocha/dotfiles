@@ -6,7 +6,7 @@ category="$2"
 if [[ -z "$font_name" || -z "$category" ]]; then
     echo "Usage: $0 <font-name> <category>"
     echo "Example: $0 'JetBrainsMono Nerd Font' 'monospace'"
-    echo "Example: $0 'Inter' 'sans-serif'"
+    echo "Example: $0 'Noto Sans' 'sans-serif'"
     exit 1
 fi
 
@@ -23,7 +23,7 @@ if [[ ! -s "$FONT_CONF" ]]; then
 <fontconfig>
   <match target="pattern">
     <test name="family" qual="any"><string>sans-serif</string></test>
-    <edit name="family" mode="assign" binding="strong"><string>Inter</string></edit>
+    <edit name="family" mode="assign" binding="strong"><string>Noto Sans</string></edit>
   </match>
 
   <match target="pattern">
