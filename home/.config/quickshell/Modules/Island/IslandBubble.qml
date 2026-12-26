@@ -11,7 +11,6 @@ Rectangle {
 
     readonly property bool shown: record !== null && revealed
     property var shownRecord: record
-    readonly property string shownKind: shownRecord?.kind ?? ""
 
     onRecordChanged: if (record)
         shownRecord = record
@@ -32,17 +31,10 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
-        visible: bubble.shownKind === "posted"
         text: bubble.shownRecord?.glyph || PhosphorIcons.circle
         color: IslandActivities.toneColor(bubble.shownRecord?.tone ?? "")
         font.family: Theme.font.icon
         font.pixelSize: Theme.icon.xs
-    }
-
-    RecordingDot {
-        anchors.centerIn: parent
-        visible: bubble.shownKind === "recording"
-        pulsing: bubble.visible && bubble.shownKind === "recording"
     }
 
     HoverHandler {
