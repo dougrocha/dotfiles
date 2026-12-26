@@ -40,17 +40,20 @@ Item {
         font.pixelSize: symbol.size
     }
 
-    HoverHandler {
-        id: hover
+    Item {
+        anchors.centerIn: parent
+        width: symbol.size + Look.gap
+        height: symbol.height
 
-        margin: Look.gap / 2
-    }
+        HoverHandler {
+            id: hover
+        }
 
-    TapHandler {
-        id: tap
+        TapHandler {
+            id: tap
 
-        margin: Look.gap / 2
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onTapped: symbol.tapped()
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: symbol.tapped()
+        }
     }
 }
