@@ -43,6 +43,9 @@ Card {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: (eventPoint, button) => {
+            const moved = Math.hypot(eventPoint.position.x - eventPoint.pressPosition.x, eventPoint.position.y - eventPoint.pressPosition.y);
+            if (toolsHover.hovered || menuHover.hovered || buttonsHover.hovered || moved > Application.styleHints.startDragDistance)
+                return;
             if (card.menuExpanded)
                 card.menuExpanded = false;
             else if (button === Qt.RightButton || !card.hasDefaultAction)
@@ -84,7 +87,7 @@ Card {
                 id: heading
 
                 anchors.left: parent.left
-                anchors.right: source.left
+                anchors.right: appName.left
                 anchors.leftMargin: card.failed || appIcon.visible ? Look.icon + Look.gap : 0
                 anchors.rightMargin: Look.gap
                 kind: "title"
@@ -93,18 +96,25 @@ Card {
             }
 
             Label {
-                id: source
+                id: appName
 
-                readonly property string time: NotificationFormat.relativeTime(card.modelData?.timestamp ?? Date.now())
+                anchors.right: time.left
+                anchors.rightMargin: Look.gap * 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, card.width / 3)
+                kind: "caption"
+                maximumLineCount: 1
+                text: card.title === "" ? "" : card.app
+            }
+
+            Label {
+                id: time
 
                 anchors.right: tools.left
                 anchors.rightMargin: tools.width > 0 ? Look.gap : 0
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, card.width / 2)
                 kind: "caption"
-                elide: Text.ElideLeft
-                maximumLineCount: 1
-                text: card.title === "" ? time : card.app + "  " + time
+                text: NotificationFormat.relativeTime(card.modelData?.timestamp ?? Date.now())
             }
 
             Row {
@@ -113,6 +123,10 @@ Card {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Look.gap
+
+                HoverHandler {
+                    id: toolsHover
+                }
 
                 Symbol {
                     visible: card.menuActions.length > 0
@@ -139,6 +153,10 @@ Card {
             visible: card.menuExpanded
             width: parent.width
 
+            HoverHandler {
+                id: menuHover
+            }
+
             Repeater {
                 model: card.menuActions
 
@@ -159,7 +177,7 @@ Card {
             width: parent.width
             visible: text !== ""
             text: NotificationFormat.styledBody(card.modelData?.body ?? "", Look.accent)
-            textFormat: Text.StyledText
+            textFormat: Text.AutoText
             color: Look.quiet
             wrapMode: Text.Wrap
             maximumLineCount: 3
@@ -179,6 +197,10 @@ Card {
             topPadding: Look.gap / 2
             spacing: Look.gap
             visible: card.buttonActions.length > 0
+
+            HoverHandler {
+                id: buttonsHover
+            }
 
             Repeater {
                 model: card.buttonActions

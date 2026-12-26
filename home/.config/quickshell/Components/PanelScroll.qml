@@ -5,7 +5,6 @@ import qs.Kit
 Flickable {
     id: root
 
-    property real bleed: Look.gap
     property real limit: Infinity
     property Item host: null
     readonly property real cap: host ? host.scrollCap : Infinity
@@ -31,8 +30,8 @@ Flickable {
         }
     }
 
-    x: -bleed
-    width: parent.width + bleed * 2
+    x: -Look.gap
+    width: parent.width + Look.gap * 2
     height: Math.min(column.implicitHeight, limit, cap)
     contentWidth: width
     contentHeight: column.implicitHeight
@@ -51,7 +50,7 @@ Flickable {
     Column {
         id: column
 
-        x: root.bleed
-        width: root.width - root.bleed * 2
+        x: Look.gap
+        width: root.width - Look.gap * 2
     }
 }
