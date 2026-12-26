@@ -64,7 +64,7 @@ Singleton {
         readonly property color muted: root.paletteColor("muted", "#738c76")
         readonly property color accent: root.paletteColor("accent", "#9bd4a2")
         readonly property color accentText: root.readableOn(accent, root.paletteColor("accentText", "#0c1f12"))
-        readonly property color danger: root.separateHue("#ff5f57", accent, 15)
+        readonly property color danger: root.paletteColor("danger", "#ff5f57")
         readonly property color caution: root.separateHue("#ffcc40", accent, 25)
     }
 

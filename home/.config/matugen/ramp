@@ -15,6 +15,8 @@ SCREENSAVER = HOME / ".config/screensaver/theme"
 SURFACE_SATURATION = 0.16
 TEXT_SATURATION = 0.10
 ACCENT_LIGHTNESS = (0.60, 0.78)
+DANGER = "#ff5f57"
+DANGER_HUE_GAP = 15 / 360
 
 NEUTRALS = {
     "bg": (0.085, SURFACE_SATURATION),
@@ -33,6 +35,7 @@ CSS_VARS = {
     "border": "muted",
     "surface_container": "raised",
     "surface_container_high": "overlay",
+    "danger": "danger",
 }
 
 
@@ -48,6 +51,16 @@ def to_hex(hue, lightness, saturation):
     return "#" + "".join(f"{round(c * 255):02x}" for c in rgb)
 
 
+def danger_beside(accent):
+    hue, lightness, saturation = parse(DANGER)
+    accent_hue, _, accent_saturation = parse(accent)
+    gap = (hue - accent_hue + 0.5) % 1 - 0.5
+    if accent_saturation == 0 or abs(gap) >= DANGER_HUE_GAP:
+        return DANGER
+    away = -DANGER_HUE_GAP if gap < 0 else DANGER_HUE_GAP
+    return to_hex((accent_hue + away) % 1, lightness, saturation)
+
+
 def build(accent, accent_text):
     hue, lightness, saturation = parse(accent)
     chromatic = saturation > 0
@@ -58,6 +71,7 @@ def build(accent, accent_text):
     low, high = ACCENT_LIGHTNESS
     palette["accent"] = to_hex(hue, max(low, min(high, lightness)), saturation)
     palette["accentText"] = accent_text.lower()
+    palette["danger"] = danger_beside(palette["accent"])
     return palette
 
 
