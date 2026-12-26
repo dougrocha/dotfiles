@@ -62,19 +62,6 @@ Column {
                 }
 
                 Button {
-                    id: cancel
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: device.asking
-                    height: Look.buttonSmall
-                    label: "Cancel"
-                    onTapped: {
-                        panel.reset();
-                        device.forceActiveFocus();
-                    }
-                }
-
-                Button {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: device.asking
                     height: Look.buttonSmall
@@ -84,6 +71,19 @@ Column {
                         panel.forceActiveFocus();
                         panel.reset();
                         BluetoothService.forget(device.modelData);
+                    }
+                }
+
+                Button {
+                    id: cancel
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: device.asking
+                    height: Look.buttonSmall
+                    label: "Cancel"
+                    onTapped: {
+                        panel.reset();
+                        device.forceActiveFocus();
                     }
                 }
             }
