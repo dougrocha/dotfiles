@@ -4,8 +4,8 @@ The display sits near the bottom of the primary monitor (`qsv shot NAME level`) 
 
 | Do | What must happen |
 |---|---|
-| `volumeup`, `volumedown`, `mute` | The level, or "Muted", for 1.5 s, also over fullscreen and for the first change after a reload |
-| `micmute` | The mic with "Muted", then "Live" |
+| `volumeup`, `volumedown`, `mute` | The level, or "muted", for 1.5 s, also over fullscreen and for the first change after a reload |
+| `micmute` | The mic with "muted", then "live" |
 | A volume key with the sound card open | No display |
 | An app uses the mic | A yellow microphone among the icons |
 | `super+ctrl+r` | A red dot and the time within 2 s. The time goes on after a reload |
