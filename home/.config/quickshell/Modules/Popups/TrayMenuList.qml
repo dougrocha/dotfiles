@@ -37,7 +37,6 @@ Item {
             Column {
                 id: branchColumn
                 width: parent.width
-                spacing: Theme.space.xxs
 
                 Repeater {
                     model: menuOpener.children.values
@@ -50,7 +49,6 @@ Item {
                         property bool submenuLoaded: false
 
                         width: branchColumn.width
-                        spacing: Theme.space.xxs
 
                         onExpandedChanged: {
                             if (expanded)
@@ -75,7 +73,7 @@ Item {
 
                             active: entryColumn.submenuLoaded && entryColumn.modelData !== null
                             width: parent.width
-                            clip: true
+                            clip: height < (item?.implicitHeight ?? 0)
                             height: entryColumn.expanded && item ? item.implicitHeight : 0
                             opacity: entryColumn.expanded ? 1 : 0
                             sourceComponent: menuBranchComponent
