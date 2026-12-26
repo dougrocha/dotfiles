@@ -29,8 +29,8 @@ Singleton {
     readonly property string musicNoteSimple: String.fromCodePoint(0xE33E)
     readonly property string play: String.fromCodePoint(0xE3D0)
     readonly property string pause: String.fromCodePoint(0xE39E)
-    readonly property string rewind: String.fromCodePoint(0xE6A8)
-    readonly property string fastForward: String.fromCodePoint(0xE6A6)
+    readonly property string skipBack: String.fromCodePoint(0xE5A4)
+    readonly property string skipForward: String.fromCodePoint(0xE5A6)
 
     readonly property string copy: String.fromCodePoint(0xE1CA)
     readonly property string floppyDisk: String.fromCodePoint(0xE248)
