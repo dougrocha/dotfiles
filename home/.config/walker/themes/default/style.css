@@ -12,7 +12,7 @@
 }
 
 * {
-  font-family: "Noto Sans", sans-serif;
+  font-family: "JetBrainsMono Nerd Font Propo", monospace;
   font-size: 13px;
   font-weight: 400;
   color: @text;
