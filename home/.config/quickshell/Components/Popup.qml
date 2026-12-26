@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Constants
+import qs.Kit
 import qs.Services
 import "../Constants/MathUtil.js" as MathUtil
 
@@ -13,22 +14,22 @@ Popover {
         Visibilities.close(panelName);
     }
 
-    function triggerOriginX() {
-        if (!trigger || !anchor.window)
-            return implicitWidth;
-        const triggerCenter = trigger.mapToItem(null, trigger.width / 2, 0).x;
-        const inset = Theme.panel.padding;
-        return MathUtil.clamp(triggerCenter - anchor.rect.x, inset, implicitWidth - inset);
+    function place(): void {
+        if (!anchor.window)
+            return;
+        const last = anchor.window.width - implicitWidth - Theme.space.md;
+        const center = trigger?.visible ? trigger.mapToItem(null, trigger.width / 2, 0).x : anchor.window.width;
+        anchor.rect.x = Math.round(MathUtil.clamp(center - implicitWidth / 2, Theme.space.md, last));
+        originX = MathUtil.clamp(center - anchor.rect.x, Look.pad, implicitWidth - Look.pad);
     }
 
     open: Visibilities.isOpen(panelName)
     hostWindow: anchor.window
     onOpenChanged: {
         if (open)
-            originX = triggerOriginX();
+            place();
     }
     onDismissed: close()
 
-    anchor.rect.x: anchor.window ? anchor.window.width - implicitWidth - Theme.space.md : 0
     anchor.rect.y: anchor.window ? anchor.window.height + Theme.space.xs : 0
 }

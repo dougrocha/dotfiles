@@ -12,7 +12,7 @@ Flickable {
 
     Component.onCompleted: {
         for (let item = parent; item; item = item.parent) {
-            if (item.isPanelCard) {
+            if (item.scrollHost) {
                 host = item;
                 item.scroller = root;
                 return;

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Constants
+import qs.Kit
 
 PopupWindow {
     id: root
@@ -13,6 +14,7 @@ PopupWindow {
         const screen = hostWindow?.screen;
         return screen ? Math.max(400, screen.height - hostWindow.height - Theme.space.lg) : 800;
     }
+    property alias foot: card.foot
     default property alias content: card.content
 
     signal opened
@@ -51,7 +53,7 @@ PopupWindow {
         onDismissed: root.dismissed()
     }
 
-    PanelCard {
+    Card {
         id: card
 
         anchors.top: parent.top
@@ -59,6 +61,7 @@ PopupWindow {
         anchors.right: parent.right
         height: implicitHeight
         menu: root.menu
+        pad: root.menu ? Theme.row.inset : Look.pad
         maxHeight: root.availableHeight
         enabled: root.open
         opacity: presence.progress
