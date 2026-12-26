@@ -134,14 +134,6 @@ Singleton {
         readonly property real tintMid: 0.12
     }
 
-    readonly property QtObject panel: QtObject {
-        readonly property int rowBleed: root.space.xl - root.row.inset
-    }
-
-    readonly property QtObject toast: QtObject {
-        readonly property int width: 372
-    }
-
     readonly property QtObject dialog: QtObject {
         readonly property int width: 400
     }
