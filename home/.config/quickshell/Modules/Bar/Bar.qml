@@ -47,21 +47,21 @@ Variants {
             HoverHandler {
                 onHoveredChanged: BarService.setHovered(topBar.modelData, hovered)
             }
-        }
 
-        BarContent {
-            id: content
-            width: parent.width
-            height: parent.height
-            y: topBar.revealed ? 0 : -height
-            screen: topBar.modelData
-            autoHide: topBar.autoHide
-            primary: topBar.primary
+            BarContent {
+                id: content
+                width: parent.width
+                height: parent.height
+                y: topBar.revealed ? 0 : -height
+                screen: topBar.modelData
+                autoHide: topBar.autoHide
+                primary: topBar.primary
 
-            Behavior on y {
-                NumberAnimation {
-                    duration: Theme.motion.normal
-                    easing.type: Theme.motion.easeStandard
+                Behavior on y {
+                    NumberAnimation {
+                        duration: Theme.motion.normal
+                        easing.type: Theme.motion.easeStandard
+                    }
                 }
             }
         }
