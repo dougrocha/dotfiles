@@ -80,6 +80,11 @@ Item {
             id: songTitleItem
         }
 
+        Item {
+            visible: songTitleItem.visible
+            implicitWidth: Theme.space.md
+        }
+
         TraySection {
             id: traySection
         }
