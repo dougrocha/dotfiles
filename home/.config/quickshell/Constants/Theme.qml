@@ -160,15 +160,6 @@ Singleton {
         readonly property int labelWidth: 46
     }
 
-    readonly property QtObject island: QtObject {
-        readonly property int top: 4
-        readonly property int compactHeight: root.topBarHeight - 8
-        readonly property int compactPadding: 28
-        readonly property int lineHeight: 20
-        readonly property int alertTextMaxWidth: 320
-        readonly property int alertTrackWidth: 80
-    }
-
     readonly property QtObject row: QtObject {
         readonly property int tile: 44
         readonly property int menu: 36
@@ -215,7 +206,6 @@ Singleton {
         readonly property int md: 18
         readonly property int lg: 20
         readonly property int xl: 28
-        readonly property int xxl: 40
     }
 
     readonly property QtObject motion: QtObject {
@@ -226,7 +216,6 @@ Singleton {
         readonly property int pulse: 800
         readonly property int easeStandard: Easing.OutCubic
         readonly property int easeExit: Easing.InCubic
-        readonly property int easeSmooth: Easing.InOutQuad
         readonly property int easeSoft: Easing.OutQuad
         readonly property list<real> curveOut: [0.23, 1, 0.32, 1, 1, 1]
         readonly property int enterDelay: 70

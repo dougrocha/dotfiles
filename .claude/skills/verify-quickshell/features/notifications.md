@@ -12,7 +12,9 @@ Do Not Disturb off (no bell in the bar), no panel open, and the pointer away fro
 | Center open (`super+n`), then a normal one | No card, a new row under its app |
 | Center open, then a critical one | No card until the center closes, then the card |
 | Do Not Disturb on (the Focus tile in settings), then both kinds | Only the critical one shows. A click on the bell turns it off |
-| `-h int:value:50` | No card and no history: the Island shows progress |
+| `-h int:value:50` | A card with a thin bar, and nothing in the history |
+| `island post ID TEXT --progress 0.4`, then again with 0.8 | One card; its bar moves and its time starts again. `island clear ID` closes it |
+| `island run -m TEXT -- CMD` | A card until CMD ends, then "TEXT done" for 5 s, or a red "TEXT failed" that stays |
 
 - Cards also show over a fullscreen window.
 - No card can also mean a rule: `notificationRules` in `~/.local/state/quickshell/settings.json`.

@@ -45,7 +45,7 @@ qsv at <x> <y>               put the pointer at global x,y and send one motion e
 qsv click [x y]              left click, optionally after qsv at
 qsv rclick <x> <y>           the same with the right button
 qsv drag <x1> <y1> <x2> <y2> press, move in 5 steps, release
-qsv shot <name> [area]       grim into the run dir; area is bar, panel (also toasts), music, capture-toast,
+qsv shot <name> [area]       grim into the run dir; area is bar, panel (also toasts), center, level, capture-toast,
                              or a geometry like "0,0 2560x1440"; without one, every monitor
 qsv layers [prefix]          mapped layer namespaces, optionally filtered by prefix
 qsv pixel <png> <x> <y>      color of one pixel
@@ -95,7 +95,7 @@ cmd_log() {
   stale=$(find -L "$HOME/.config/quickshell" -name '*.js' -newermt "${loaded:-1970-01-01}" -printf '%f ')
   [[ -z $stale || -z $loaded ]] || die "not loaded yet: $stale- a .js edit does not reload the shell; change a .qml file too"
   problems=$(qs log 2>&1 | tac | awk '{print} /Reloading configuration/{exit}' | tac |
-    grep -v -E 'Reloading configuration|qt.qpa.wayland.textinput|Configuration Loaded|polkit|qt.qpa.services|qt.text.font.db|Could not load icon|quickshell.dbus.properties|QDBusError|(Desktop|IslandService).qml\[[0-9]+:[0-9]+\]: Unable to assign \[undefined\] to (QString|bool)')
+    grep -v -E 'Reloading configuration|qt.qpa.wayland.textinput|Configuration Loaded|polkit|qt.qpa.services|qt.text.font.db|Could not load icon|quickshell.dbus.properties|QDBusError|Desktop.qml\[[0-9]+:[0-9]+\]: Unable to assign \[undefined\] to (QString|bool)')
   [[ -z $problems ]] && return
   echo "$problems"
   [[ $problems != *"Failed to load"* ]] || echo "qsv: a file put back to what is on the screen does not reload; then this error is old" >&2
@@ -118,7 +118,8 @@ area() {
   case $1 in
     bar) echo "$((w - 660)),0 660x40" ;;
     panel) echo "$((w - 410)),40 400x620" ;;
-    music) echo "$((w / 2 - 230)),0 460x420" ;;
+    center) echo "$((w / 2 - 200)),0 400x760" ;;
+    level) echo "$((w / 2 - 200)),$((h - 140)) 400x100" ;;
     capture-toast) echo "$((w - 460)),$((h - 240)) 460x240" ;;
     *) echo "$1" ;;
   esac
