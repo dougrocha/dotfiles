@@ -142,7 +142,7 @@ row:selected .item-box {
 }
 
 .keybind-button {
-  min-height: 28px;
+  min-height: 32px;
   padding: 0 10px;
   border-radius: 8px;
 }
