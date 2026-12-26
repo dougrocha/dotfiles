@@ -48,57 +48,63 @@ Item {
             gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: row.tapped()
         }
-    }
 
-    Icon {
-        id: glyph
+        Item {
+            anchors.fill: parent
+            anchors.leftMargin: Look.gap
+            anchors.rightMargin: Look.gap
 
-        width: Look.icon
-        anchors.verticalCenter: parent.verticalCenter
-        horizontalAlignment: Text.AlignHCenter
-        text: row.icon
-        color: row.failed ? Look.danger : row.on ? Look.accent : Look.quiet
+            Icon {
+                id: glyph
 
-        SequentialAnimation on opacity {
-            running: row.busy
-            loops: Animation.Infinite
-            alwaysRunToEnd: true
+                width: Look.icon
+                anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignHCenter
+                text: row.icon
+                color: row.failed ? Look.danger : row.on ? Look.accent : Look.quiet
 
-            NumberAnimation {
-                to: 0.4
-                duration: Look.pulse
+                SequentialAnimation on opacity {
+                    running: row.busy
+                    loops: Animation.Infinite
+                    alwaysRunToEnd: true
+
+                    NumberAnimation {
+                        to: 0.4
+                        duration: Look.pulse
+                    }
+                    NumberAnimation {
+                        to: 1
+                        duration: Look.pulse
+                    }
+                }
             }
-            NumberAnimation {
-                to: 1
-                duration: Look.pulse
+
+            Label {
+                id: text
+
+                anchors.left: parent.left
+                anchors.right: end.left
+                anchors.leftMargin: row.icon === "" ? 0 : Look.icon + Look.gap
+                anchors.rightMargin: Look.gap
+                anchors.verticalCenter: parent.verticalCenter
+                maximumLineCount: 1
+                text: row.label
             }
-        }
-    }
 
-    Label {
-        id: text
+            Row {
+                id: end
 
-        anchors.left: parent.left
-        anchors.right: end.left
-        anchors.leftMargin: row.icon === "" ? 0 : Look.icon + Look.gap
-        anchors.rightMargin: Look.gap
-        anchors.verticalCenter: parent.verticalCenter
-        maximumLineCount: 1
-        text: row.label
-    }
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Look.gap
 
-    Row {
-        id: end
-
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Look.gap
-
-        Label {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: text !== ""
-            kind: "value"
-            text: row.value
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: text !== ""
+                    kind: "value"
+                    text: row.value
+                }
+            }
         }
     }
 }
