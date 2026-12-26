@@ -137,11 +137,7 @@ Singleton {
     }
 
     readonly property QtObject panel: QtObject {
-        readonly property int width: 360
-        readonly property int padding: root.space.xl
-        readonly property int rowBleed: padding - root.row.inset
-        readonly property int menuWidth: 240
-        readonly property int artSize: 72
+        readonly property int rowBleed: root.space.xl - root.row.inset
         readonly property real visibleRows: 4.5
     }
 
@@ -151,13 +147,6 @@ Singleton {
 
     readonly property QtObject dialog: QtObject {
         readonly property int width: 400
-    }
-
-    readonly property QtObject level: QtObject {
-        readonly property int bottomMargin: 67
-        readonly property int height: 56
-        readonly property int trackWidth: 142
-        readonly property int labelWidth: 46
     }
 
     readonly property QtObject row: QtObject {
@@ -205,7 +194,6 @@ Singleton {
         readonly property int sm: 16
         readonly property int md: 18
         readonly property int lg: 20
-        readonly property int xl: 28
     }
 
     readonly property QtObject motion: QtObject {
