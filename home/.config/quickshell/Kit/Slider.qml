@@ -5,12 +5,10 @@ Item {
     id: slider
 
     property real value: 0
-    property string number: Math.round(value * 100) + "%"
+    required property string number
     property bool holding: false
     readonly property alias position: control.value
-    readonly property alias pressed: control.pressed
 
-    signal moved(real value)
     signal released
 
     implicitHeight: Look.rowHeight
@@ -39,7 +37,6 @@ Item {
         focusPolicy: Qt.TabFocus
         hoverEnabled: true
         stepSize: 0.05
-        onMoved: slider.moved(value)
         onPressedChanged: {
             if (!pressed)
                 slider.released();
