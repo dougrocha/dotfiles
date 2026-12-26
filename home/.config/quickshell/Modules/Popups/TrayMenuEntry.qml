@@ -18,7 +18,9 @@ Loader {
     Component {
         id: separator
 
-        Section {}
+        Section {
+            bottomPadding: Look.gap
+        }
     }
 
     Component {
