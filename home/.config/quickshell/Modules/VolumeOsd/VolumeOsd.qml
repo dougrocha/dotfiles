@@ -18,11 +18,11 @@ Variants {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "qs.level"
+        WlrLayershell.namespace: "qs.volume_osd"
         mask: Region {}
 
         anchors.bottom: true
-        margins.bottom: Look.levelMargin
+        margins.bottom: Look.volumeOsdMargin
         implicitWidth: card.width
         implicitHeight: card.height
         visible: presence.mapped
@@ -30,13 +30,13 @@ Variants {
         Presence {
             id: presence
 
-            active: LevelService.shown
+            active: VolumeOsdService.shown
         }
 
         Card {
             id: card
 
-            width: Look.levelWidth
+            width: Look.volumeOsdWidth
             height: implicitHeight
             head: Look.gap
             opacity: presence.progress
@@ -52,27 +52,27 @@ Variants {
                     width: Look.icon
                     anchors.verticalCenter: parent.verticalCenter
                     text: {
-                        if (LevelService.mic)
-                            return LevelService.muted ? PhosphorIcons.microphoneSlash : PhosphorIcons.microphone;
-                        return AudioService.speakerGlyph(LevelService.level, LevelService.muted);
+                        if (VolumeOsdService.mic)
+                            return VolumeOsdService.muted ? PhosphorIcons.microphoneSlash : PhosphorIcons.microphone;
+                        return AudioService.speakerGlyph(VolumeOsdService.volume, VolumeOsdService.muted);
                     }
                 }
 
                 Line {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - glyph.width - number.width - Look.gap * 2
-                    value: Math.min(LevelService.level, 1)
-                    ink: LevelService.muted ? Look.quiet : Look.text
+                    value: Math.min(VolumeOsdService.volume, 1)
+                    ink: VolumeOsdService.muted ? Look.quiet : Look.text
                 }
 
                 Label {
                     id: number
 
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Look.levelNumber
+                    width: Look.volumeOsdNumber
                     horizontalAlignment: Text.AlignRight
                     kind: "value"
-                    text: LevelService.muted ? "muted" : LevelService.mic ? "live" : Math.round(LevelService.level * 100) + "%"
+                    text: VolumeOsdService.muted ? "muted" : VolumeOsdService.mic ? "live" : Math.round(VolumeOsdService.volume * 100) + "%"
                 }
             }
         }

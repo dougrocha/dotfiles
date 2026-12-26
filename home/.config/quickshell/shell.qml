@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Modules.Bar
-import qs.Modules.LevelDisplay
+import qs.Modules.VolumeOsd
 import qs.Modules.Notifications
 import qs.Modules.Polkit
 import qs.Modules.Screenshot
@@ -21,7 +21,7 @@ ShellRoot {
 
     ScreenshotEditor {}
 
-    LevelDisplay {}
+    VolumeOsd {}
 
     PolkitDialog {}
 

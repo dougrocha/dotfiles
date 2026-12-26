@@ -1,10 +1,10 @@
 # Volume, mic and recording
 
-The display sits near the bottom of the primary monitor (`qsv shot NAME level`) and lets clicks through. The rest is in the bar.
+The display sits near the bottom of the primary monitor (`qsv shot NAME volume`) and lets clicks through. The rest is in the bar.
 
 | Do | What must happen |
 |---|---|
-| `volumeup`, `volumedown`, `mute` | The level, or "muted", for 1.5 s, also over fullscreen and for the first change after a reload |
+| `volumeup`, `volumedown`, `mute` | The volume, or "muted", for 1.5 s, also over fullscreen and for the first change after a reload |
 | `micmute` | The mic with "muted", then "live" |
 | A volume key with the sound card open | No display |
 | An app uses the mic | A yellow microphone among the icons |
