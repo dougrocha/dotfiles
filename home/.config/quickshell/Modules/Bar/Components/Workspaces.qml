@@ -101,7 +101,7 @@ Item {
             anchors.centerIn: parent
             text: cell.modelData === 10 ? "0" : String(cell.modelData)
             color: cell.current || hover.hovered ? Theme.text.primary : cell.occupied ? Theme.text.primary : Theme.text.secondary
-            font.family: Theme.font.mono
+            font.family: Theme.font.ui
             font.pixelSize: Theme.type.mono.size
             font.weight: Theme.type.mono.weight
 
@@ -143,7 +143,7 @@ Item {
             anchors.centerIn: parent
             text: root.labelFor(label.modelData)
             color: Theme.text.primary
-            font.family: Theme.font.mono
+            font.family: Theme.font.ui
             font.pixelSize: Theme.type.mono.size
             font.weight: Theme.type.mono.weight
             font.letterSpacing: Theme.type.mono.tracking

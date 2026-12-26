@@ -288,7 +288,7 @@ Singleton {
     }
 
     readonly property QtObject font: QtObject {
-        readonly property string ui: "JetBrainsMono Nerd Font Propo"
+        readonly property string ui: "Noto Sans"
         readonly property string mono: "JetBrainsMono Nerd Font"
         readonly property string icon: iconFont.name
         readonly property string iconFill: filledIconFont.name
