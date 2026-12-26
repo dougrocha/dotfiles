@@ -24,7 +24,7 @@ Row {
     Item {
         anchors.verticalCenter: parent.verticalCenter
         visible: compact.activity !== "idle"
-        width: compact.activity === "music" ? music.implicitWidth : compact.activity === "osd" ? osd.implicitWidth : compact.activity === "recording" ? recording.implicitWidth : compact.activity === "posted" ? posted.implicitWidth : 0
+        width: compact.activity === "music" ? music.implicitWidth : compact.activity === "recording" ? recording.implicitWidth : compact.activity === "posted" ? posted.implicitWidth : 0
         height: parent.height
 
         CompactMusic {
@@ -33,13 +33,6 @@ Row {
             anchors.verticalCenter: parent.verticalCenter
             shown: compact.activity === "music"
             revealed: compact.revealed
-        }
-
-        CompactOsd {
-            id: osd
-
-            anchors.verticalCenter: parent.verticalCenter
-            shown: compact.activity === "osd"
         }
 
         CompactPosted {

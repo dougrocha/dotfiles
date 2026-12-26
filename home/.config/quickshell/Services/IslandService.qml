@@ -6,68 +6,6 @@ import qs.Constants
 Singleton {
     id: root
 
-    property var lastSeen: ({})
-
-    function changed(key, value) {
-        const known = lastSeen[key] !== undefined;
-        const differs = lastSeen[key] !== value;
-        lastSeen[key] = value;
-        return known && differs;
-    }
-
-    readonly property var _readySink: AudioService.sink?.ready ? AudioService.sink : null
-    readonly property var _readySource: AudioService.source?.ready ? AudioService.source : null
-
-    on_ReadySinkChanged: {
-        if (!_readySink)
-            return;
-        lastSeen["volume"] = AudioService.volume;
-        lastSeen["muted"] = AudioService.muted;
-    }
-    on_ReadySourceChanged: {
-        if (_readySource)
-            lastSeen["sourceMuted"] = AudioService.sourceMuted;
-    }
-
-    property string osdMode: ""
-    property real osdLevel: 0
-    property bool osdMuted: false
-    property string osdLabel: ""
-    readonly property bool osdActive: osdTimer.running
-
-    function flashOsd(mode, level, muted, label) {
-        osdMode = mode;
-        osdLevel = level ?? 0;
-        osdMuted = !!muted;
-        osdLabel = label ?? "";
-        osdTimer.restart();
-    }
-
-    Timer {
-        id: osdTimer
-        interval: 1500
-    }
-
-    Connections {
-        target: AudioService.sink?.audio ?? null
-        function onVolumeChanged() {
-            if (root.changed("volume", AudioService.volume) && !Visibilities.isOpen(Visibilities.names.sound))
-                root.flashOsd("volume", AudioService.volume, AudioService.muted);
-        }
-        function onMutedChanged() {
-            if (root.changed("muted", AudioService.muted) && !Visibilities.isOpen(Visibilities.names.sound))
-                root.flashOsd("volume", AudioService.volume, AudioService.muted);
-        }
-    }
-
-    Connections {
-        target: AudioService.source?.audio ?? null
-        function onMutedChanged() {
-            if (root.changed("sourceMuted", AudioService.sourceMuted) && !Visibilities.isOpen(Visibilities.names.sound))
-                root.flashOsd("mic", AudioService.sourceVolume, AudioService.sourceMuted, AudioService.sourceMuted ? "Muted" : "Live");
-        }
-    }
-
     readonly property var mprisPlayer: MprisService.musicPlayer
 
     readonly property var liveTrack: {
@@ -230,7 +168,6 @@ Singleton {
     readonly property bool recording: StreamingService.isRecordingScreen || StreamingService.isScreenshare
 
     readonly property var kinds: ({
-            osd: "osd",
             recording: "recording",
             music: "music",
             posted: "posted"
@@ -238,13 +175,6 @@ Singleton {
 
     readonly property var activities: {
         const list = [];
-        if (osdActive)
-            list.push({
-                id: "osd",
-                kind: kinds.osd,
-                priority: 100,
-                since: 0
-            });
         if (recording)
             list.push({
                 id: "recording",
@@ -272,7 +202,7 @@ Singleton {
 
     readonly property var current: activities[0] ?? null
     readonly property string activity: current?.kind ?? "idle"
-    readonly property var secondary: activities.find(a => a.kind !== kinds.osd && a.id !== current?.id) ?? null
+    readonly property var secondary: activities.find(a => a.id !== current?.id) ?? null
 
     readonly property var modes: ({
             compact: "compact",
@@ -287,17 +217,17 @@ Singleton {
     readonly property string mode: {
         if (musicOpen)
             return modes.music;
-        if (songNotif && !osdActive)
+        if (songNotif)
             return modes.song;
         if (recordingDetails)
             return modes.recording;
         return modes.compact;
     }
 
-    readonly property var bubble: mode === modes.compact && activity !== kinds.osd ? secondary : null
+    readonly property var bubble: mode === modes.compact ? secondary : null
 
     readonly property bool hasContent: musicOpen || songNotif || current !== null || AudioService.micInUse
-    readonly property bool revealed: (BarService.revealed && hasContent) || osdActive || songNotif || IslandActivities.alerting || IslandActivities.announcing
+    readonly property bool revealed: (BarService.revealed && hasContent) || songNotif || IslandActivities.alerting || IslandActivities.announcing
 
     onActivityChanged: recordingDetails = false
     onRecordingChanged: if (!recording)

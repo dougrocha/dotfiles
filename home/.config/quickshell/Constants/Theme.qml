@@ -150,6 +150,13 @@ Singleton {
         readonly property int width: 400
     }
 
+    readonly property QtObject level: QtObject {
+        readonly property int bottomMargin: 67
+        readonly property int height: 56
+        readonly property int trackWidth: 142
+        readonly property int labelWidth: 46
+    }
+
     readonly property QtObject island: QtObject {
         readonly property int top: 4
         readonly property int compactHeight: root.topBarHeight - 8
@@ -162,7 +169,6 @@ Singleton {
         readonly property int artSize: 72
         readonly property int titleMaxWidth: 360
         readonly property int alertTextMaxWidth: 320
-        readonly property int osdTrackWidth: 120
         readonly property int alertTrackWidth: 80
         readonly property int dot: 8
         readonly property int stopHeight: 24
