@@ -143,14 +143,9 @@ Singleton {
         readonly property int action: 32
         readonly property int control: 28
         readonly property int compact: 26
-        readonly property int badge: 20
         readonly property int button: 36
         readonly property int inset: 6
         readonly property int gap: 10
-    }
-
-    readonly property QtObject control: QtObject {
-        readonly property int track: 4
     }
 
     readonly property QtObject radius: QtObject {
@@ -159,7 +154,6 @@ Singleton {
         readonly property int row: 10
         readonly property int control: 8
         readonly property int small: 6
-        readonly property int track: 2
     }
 
     readonly property QtObject space: QtObject {

@@ -90,7 +90,7 @@ Column {
                         delegate: Message {
                             required property var modelData
 
-                            title: modelData.summary || modelData.body
+                            title: modelData.summary || modelData.body.replace(/<[^>]+>/g, "")
                             body: modelData.summary === "" ? "" : NotificationFormat.styledBody(modelData.body, Look.accent)
                             time: NotificationFormat.relativeTime(modelData.timestamp ?? Date.now())
                             failed: modelData.urgency === NotificationUrgency.Critical
