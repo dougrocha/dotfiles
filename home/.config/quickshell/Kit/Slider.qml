@@ -9,6 +9,7 @@ Item {
     property bool holding: false
     readonly property alias position: control.value
 
+    signal moved(real value)
     signal released
 
     implicitHeight: Look.rowHeight
@@ -37,6 +38,7 @@ Item {
         focusPolicy: Qt.TabFocus
         hoverEnabled: true
         stepSize: 0.05
+        onMoved: slider.moved(value)
         onPressedChanged: {
             if (!pressed)
                 slider.released();
