@@ -16,7 +16,7 @@ Do Not Disturb off (no bell in the bar), no panel open, and the pointer away fro
 | `island post ID TEXT --progress 0.4`, then again with 0.8 | One card; its bar moves and its time starts again. `island clear ID` closes it |
 | `island run -m TEXT -- CMD` | A card until CMD ends, then "TEXT done" for 5 s, or a red "TEXT failed" that stays |
 
-- Cards also show over a fullscreen window.
+- Cards also show over a browser in fullscreen (`super+f`). Any other fullscreen window covers them.
 - No card can also mean a rule: `notificationRules` in `~/.local/state/quickshell/settings.json`.
 - After a reload during a test, `qsv cleanup` can't close the restored cards. Click them.
 - With `-A`, `notify-send` waits for the click: run it in the background, and never as critical.
