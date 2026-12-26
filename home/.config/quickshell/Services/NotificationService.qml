@@ -82,7 +82,6 @@ Singleton {
     property bool _historyRead: false
     property var _savedLive: null
     property bool _migrateLegacyHistory: false
-    property var _islandWatchers: ({})
     property var _appNames: ({})
     readonly property string _session: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
     property int _sequence: 0
@@ -98,12 +97,6 @@ Singleton {
         if (rule.hide === true) {
             root._leave(id);
             notification.expire();
-            return;
-        }
-
-        if (rule.mute !== true && root._progressOf(notification) >= 0) {
-            root._leave(id);
-            root._bridgeToIsland(notification);
             return;
         }
 
@@ -130,8 +123,9 @@ Singleton {
         const previous = root._live(id);
         if (!previous?.ref)
             return;
-        const entry = root._entry(previous.ref, previous.timestamp, previous.duration);
-        entry.expiresAt = previous.expiresAt;
+        const duration = root._duration(previous.ref, SettingsService.notificationRule(previous.ref.appName ?? ""));
+        const entry = root._entry(previous.ref, previous.timestamp, duration);
+        entry.expiresAt = duration + (root._paused ? Math.max(root._pausedAt, previous.timestamp) : Date.now());
         entry.disconnect = previous.disconnect;
         root._setPopups(root._popups.map(n => n.id === id ? entry : n));
     }
@@ -237,7 +231,7 @@ Singleton {
     }
 
     function _addToHistory(entry) {
-        if (!entry.summary && !entry.body)
+        if (entry.progress >= 0 || (!entry.summary && !entry.body))
             return;
         const item = {
             id: root._historyId(),
@@ -303,7 +297,7 @@ Singleton {
     }
 
     function _liveJson() {
-        return JSON.stringify(root._popups.filter(n => !n.leaving).map(n => ({
+        return JSON.stringify(root._popups.filter(n => !n.leaving && !n.transient && !(n.progress >= 0)).map(n => ({
                     id: n.id,
                     appName: n.appName,
                     appIcon: n.appIcon,
@@ -327,6 +321,8 @@ Singleton {
             body: notification.body ?? "",
             image: notification.image ?? "",
             urgency: notification.urgency,
+            progress: root._progressOf(notification),
+            transient: notification.transient,
             actions: (notification.actions ?? []).map(a => ({
                         identifier: a.identifier,
                         text: a.text
@@ -344,48 +340,13 @@ Singleton {
         const update = () => root._refresh(id);
         const refresh = () => Qt.callLater(update);
         const close = () => root._toHistory(id);
-        const updates = [notification.summaryChanged, notification.bodyChanged, notification.appNameChanged, notification.appIconChanged, notification.imageChanged, notification.actionsChanged];
+        const updates = [notification.summaryChanged, notification.bodyChanged, notification.appNameChanged, notification.appIconChanged, notification.imageChanged, notification.actionsChanged, notification.hintsChanged];
         updates.forEach(signal => signal.connect(refresh));
         notification.closed.connect(close);
         return () => {
             updates.forEach(signal => signal.disconnect(refresh));
             notification.closed.disconnect(close);
         };
-    }
-
-    function _bridgeToIsland(notification) {
-        const id = notification.id;
-        const alertId = "notification-" + id;
-        const signals = [notification.hintsChanged, notification.summaryChanged];
-        root._islandWatchers[id]?.();
-
-        function update() {
-            const progress = root._progressOf(notification);
-            const label = notification.summary || root.appDisplayName(notification.appName);
-            if (progress >= 1)
-                IslandActivities.alert(alertId, "checkCircle", label, 2, -1);
-            else if (progress >= 0 && notification.expireTimeout > 0)
-                IslandActivities.alert(alertId, "", label, notification.expireTimeout / 1000, progress);
-            else if (progress >= 0)
-                IslandActivities.post(alertId, "", label, 60, 0, progress);
-        }
-
-        function unwatch() {
-            signals.forEach(signal => signal.disconnect(update));
-            notification.closed.disconnect(close);
-            delete root._islandWatchers[id];
-        }
-
-        function close() {
-            unwatch();
-            if (IslandActivities.has(alertId, true))
-                IslandActivities.clear(alertId);
-        }
-
-        signals.forEach(signal => signal.connect(update));
-        notification.closed.connect(close);
-        root._islandWatchers[id] = unwatch;
-        update();
     }
 
     function _duration(notification, rule) {

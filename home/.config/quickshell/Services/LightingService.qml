@@ -35,7 +35,7 @@ Singleton {
 
     function _fail(reason: string): void {
         console.warn("set-lighting failed:", reason);
-        IslandActivities.alert("lighting", "warningCircle", "Case lights failed", 4, -1);
+        Quickshell.execDetached(["notify-send", "-a", "Case lights", "Case lights failed"]);
     }
 
     function _reconcile() {

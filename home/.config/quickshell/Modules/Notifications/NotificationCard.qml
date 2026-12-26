@@ -132,6 +132,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                         text: card.modelData?.summary || NotificationService.appDisplayName(card.modelData?.appName ?? "")
                         color: Theme.text.primary
                         font.family: Theme.font.ui
@@ -217,6 +218,12 @@ Item {
                     elide: Text.ElideRight
                     onLinkActivated: link => NotificationFormat.openBodyLink(link)
                 }
+            }
+
+            ProgressTrack {
+                Layout.fillWidth: true
+                visible: card.modelData?.progress >= 0
+                fraction: Math.max(0, card.modelData?.progress ?? 0)
             }
 
             RowLayout {

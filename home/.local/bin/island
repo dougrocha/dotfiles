@@ -2,81 +2,85 @@
 set -u
 
 usage() {
-  cat >&2 <<'EOF'
+  cat >&2 <<'USAGE'
 usage:
   island toast TEXT [-i ICON] [--tone accent|neutral|danger] [-t SECONDS]
-  island post  ID TEXT [-i ICON] [--tone T] [-p PRIORITY] [-t SECONDS] [--progress 0..1]
+  island post  ID TEXT [-i ICON] [--tone T] [-t SECONDS] [--progress 0..1]
   island clear ID
-  island run   [-m TEXT] [-i ICON] [-p PRIORITY] [--id ID] -- CMD [ARGS...]
-  island state
-EOF
+  island run   [-m TEXT] [-i ICON] [--id ID] -- CMD [ARGS...]
+Shows a notification. A post with the same ID replaces the old one. -t 0 keeps it until it is closed.
+USAGE
   exit 2
 }
 
+num() { [[ $2 =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "island: $1 needs a number, got: $2" >&2; exit 2; }; }
+times() { awk -v n="$1" -v by="$2" 'BEGIN { printf "%.0f", n * by }'; }
+
+# Notification numbers start again when Quickshell restarts, so an old one could belong to another app.
+id_file() {
+  [[ $1 =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { echo "island: bad id: $1" >&2; exit 2; }
+  local server
+  server=$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+    --method org.freedesktop.DBus.GetNameOwner org.freedesktop.Notifications 2>/dev/null) ||
+    { echo "island: no notification service" >&2; exit 3; }
+  server=${server//[^0-9.]/}
+  mkdir -p "$XDG_RUNTIME_DIR/island" && echo "$XDG_RUNTIME_DIR/island/$server-$1"
+}
+
 send() {
-  local reply
-  reply=$(qs ipc call island "$@" 2>/dev/null) || { echo "island: quickshell not reachable" >&2; return 3; }
-  [[ $reply == error:* ]] && { echo "island: ${reply#error: }" >&2; return 1; }
-  return 0
+  local file args=("$@" -a Script -t "$(times "$ttl" 1000)")
+  [[ -z $icon ]] || args+=(-i "$icon")
+  [[ $tone != danger ]] || args+=(-u critical)
+  [[ -z $progress ]] || args+=(-h "int:value:$(times "$progress" 100)")
+  if [[ -z $id ]]; then
+    notify-send "${args[@]}" -- "$text"
+    return
+  fi
+  file=$(id_file "$id") || return
+  [[ ! -s $file ]] || args+=(-r "$(<"$file")")
+  notify-send -p "${args[@]}" -- "$text" >"$file.new" && mv "$file.new" "$file"
 }
 
-spec() {
-  jq -nc --arg id "$1" --arg text "$2" --arg icon "$icon" --arg tone "$tone" \
-    --argjson seconds "$3" --argjson alert "$4" --argjson priority "$priority" --arg progress "$progress" \
-    '{id: $id, text: $text, icon: $icon, tone: $tone, seconds: $seconds, alert: $alert, priority: $priority}
-     + (if $progress == "" then {} else {progress: ($progress | tonumber)} end)'
+clear_post() {
+  local file
+  file=$(id_file "$1") || return
+  [[ -s $file ]] || return 0
+  gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.CloseNotification "$(<"$file")" >/dev/null 2>&1
+  rm -f "$file"
 }
-
-num() { [[ $2 =~ ^-?[0-9]+([.][0-9]+)?$ ]] || { echo "island: $1 needs a number, got: $2" >&2; exit 2; }; }
 
 sub=${1:-}
 [ $# -gt 0 ] && shift
-icon="" tone=accent priority=60 progress="" text="" id="" ttl=""
+icon="" tone=accent progress="" text="" id="" ttl=""
 
 case $sub in
-toast)
+toast | post)
+  ttl=4
+  if [[ $sub == post ]]; then
+    [ $# -ge 2 ] || usage
+    id=$1 ttl=30
+    shift
+  fi
   [ $# -ge 1 ] || usage
-  text=$1 ttl=4
+  text=$1
   shift
   while [ $# -gt 0 ]; do
     [ $# -ge 2 ] || usage
     case $1 in
     -i) icon=$2 ;;
     --tone) tone=$2 ;;
-    -t) ttl=$2 ;;
+    -t) num -t "$2"; ttl=$2 ;;
+    --progress) [[ $sub == post ]] || usage; num --progress "$2"; progress=$2 ;;
     *) usage ;;
     esac
     shift 2
   done
-  num -t "$ttl"
-  send post "$(spec "toast.$$.$RANDOM" "$text" "$ttl" true)"
-  ;;
-post)
-  [ $# -ge 2 ] || usage
-  id=$1 text=$2 ttl=30
-  shift 2
-  while [ $# -gt 0 ]; do
-    [ $# -ge 2 ] || usage
-    case $1 in
-    -i) icon=$2 ;;
-    --tone) tone=$2 ;;
-    -p) priority=$2 ;;
-    -t) ttl=$2 ;;
-    --progress) progress=$2 ;;
-    *) usage ;;
-    esac
-    shift 2
-  done
-  num -t "$ttl"; num -p "$priority"; [ -z "$progress" ] || num --progress "$progress"
-  send post "$(spec "$id" "$text" "$ttl" false)"
+  send
   ;;
 clear)
   [ $# -eq 1 ] || usage
-  send clear "$1"
-  ;;
-state)
-  out=$(qs ipc call island state 2>/dev/null) || { echo "island: quickshell not reachable" >&2; exit 3; }
-  printf "%s\n" "$out" | jq .
+  clear_post "$1"
   ;;
 run)
   while [ $# -gt 0 ] && [ "$1" != -- ]; do
@@ -84,7 +88,6 @@ run)
     case $1 in
     -m) text=$2 ;;
     -i) icon=$2 ;;
-    -p) priority=$2 ;;
     --id) id=$2 ;;
     *) usage ;;
     esac
@@ -92,33 +95,24 @@ run)
   done
   [ "${1:-}" = -- ] && shift
   [ $# -ge 1 ] || usage
-  num -p "$priority"
   text=${text:-$(basename "$1")}
   id=${id:-run.$$}
-  beat_spec=$(spec "$id" "$text" 30 false)
-  (
-    s=""
-    trap '[ -n "$s" ] && kill "$s" 2>/dev/null; exit' TERM
-    while kill -0 $$ 2>/dev/null; do
-      send post "$beat_spec"
-      sleep 10 >/dev/null 2>&1 &
-      s=$!
-      wait $s
-    done
-  ) 2>/dev/null &
-  beat=$!
-  stop_beat() { kill "$beat" 2>/dev/null; wait "$beat" 2>/dev/null; }
-  trap 'stop_beat; send clear "$id"' EXIT
+  ttl=0
+  send --transient
+  trap 'clear_post "$id"' EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
   "$@"
   status=$?
-  stop_beat
   trap - EXIT
-  icon=checkCircle tone=accent
-  [ $status -eq 0 ] || { icon=warningCircle tone=danger text="$text failed ($status)"; }
-  [ $status -eq 0 ] && text="$text done"
-  send post "$(spec "$id" "$text" 5 true)"
+  ttl=5
+  if [ $status -eq 0 ]; then
+    text="$text done"
+  else
+    tone=danger text="$text failed ($status)"
+  fi
+  send
+  [[ $id != "run.$$" ]] || rm -f "$(id_file "$id")"
   exit $status
   ;;
 *)
