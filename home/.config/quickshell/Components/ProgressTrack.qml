@@ -6,7 +6,6 @@ Rectangle {
 
     property real fraction: 0
     property color fillColor: Theme.text.primary
-    property int fillDuration: Theme.motion.normal
 
     height: Theme.control.track
     radius: Theme.radius.track
@@ -20,7 +19,7 @@ Rectangle {
 
         Behavior on width {
             NumberAnimation {
-                duration: track.fillDuration
+                duration: Theme.motion.normal
                 easing.type: Theme.motion.easeStandard
             }
         }

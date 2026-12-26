@@ -106,7 +106,7 @@ Column {
                 id: seek
 
                 function commit(): void {
-                    MediaControlService.seek(position * panel.duration);
+                    MediaControlService.seek(Math.min(position * panel.duration, panel.duration - 2));
                     seekDebounce.restart();
                 }
 
@@ -117,10 +117,6 @@ Column {
                 holding: seekDebounce.running
                 value: panel.duration > 0 ? (panel.player?.position ?? 0) / panel.duration : 0
                 number: "-" + MathUtil.clock((1 - position) * panel.duration)
-                onMoved: {
-                    if (!pressed)
-                        commit();
-                }
                 onReleased: commit()
             }
         }
