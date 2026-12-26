@@ -71,6 +71,11 @@ Singleton {
         setStreamVolume(source, newVolume, 1);
     }
 
+    function toggleMute() {
+        if (sink?.ready && sink?.audio)
+            sink.audio.muted = !sink.audio.muted;
+    }
+
     function toggleSourceMute() {
         if (source?.ready && source?.audio) {
             source.audio.muted = !source.audio.muted;
@@ -165,6 +170,8 @@ Singleton {
             return PhosphorIcons.headphones;
         if (name.includes("hdmi") || desc.includes("hdmi"))
             return PhosphorIcons.monitor;
+        if (/webcam|camera/.test(desc))
+            return PhosphorIcons.videoCamera;
 
         return node.isSink ? PhosphorIcons.speakerHigh : PhosphorIcons.microphone;
     }
