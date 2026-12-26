@@ -5,8 +5,7 @@ Rectangle {
     id: card
 
     property bool menu: false
-    property real pad: Look.pad
-    property real head: pad
+    property real head: menu ? Look.gap : Look.pad
     property real foot: head
     property real maxHeight: Infinity
     property Item scroller: null
@@ -58,9 +57,9 @@ Rectangle {
     Column {
         id: column
 
-        x: card.pad
+        x: Look.pad
         y: card.head
-        width: parent.width - card.pad * 2
-        spacing: Look.group
+        width: parent.width - Look.pad * 2
+        spacing: card.menu ? 0 : Look.group
     }
 }

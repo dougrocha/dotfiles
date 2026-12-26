@@ -20,10 +20,10 @@ Popover {
 
         const anchorPosition = anchorItem.mapToItem(null, 0, 0).x;
         const desiredPosition = anchorPosition + anchorItem.width / 2 - implicitWidth / 2;
-        const clampedPosition = MathUtil.clamp(desiredPosition, 4, hostWindow.width - implicitWidth - 4);
+        const clampedPosition = MathUtil.clamp(desiredPosition, Theme.space.md, hostWindow.width - implicitWidth - Theme.space.md);
         return Math.round(clampedPosition - anchorPosition);
     }
-    anchor.rect.y: anchorItem ? anchorItem.height + 12 : 0
+    anchor.rect.y: anchorItem ? (Theme.topBarHeight + anchorItem.height) / 2 + Theme.space.xs : 0
 
     TrayMenuCard {
         menuHandle: root.menuOpener?.menu ?? null

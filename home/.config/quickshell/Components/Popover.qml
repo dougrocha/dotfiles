@@ -63,7 +63,6 @@ PopupWindow {
         anchors.right: parent.right
         height: implicitHeight
         menu: root.menu
-        pad: root.menu ? Theme.row.inset : Look.pad
         maxHeight: root.availableHeight
         opacity: presence.progress
         transform: Scale {
