@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Components
 import qs.Constants
 import qs.Services
 

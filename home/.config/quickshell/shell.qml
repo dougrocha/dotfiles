@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Modules.Bar
 import qs.Modules.Island
+import qs.Modules.LevelDisplay
 import qs.Modules.Notifications
 import qs.Modules.Polkit
 import qs.Modules.Screenshot
@@ -22,6 +23,8 @@ ShellRoot {
     ScreenshotEditor {}
 
     Island {}
+
+    LevelDisplay {}
 
     PolkitDialog {}
 
