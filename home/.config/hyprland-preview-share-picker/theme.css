@@ -4,21 +4,20 @@
 @import url("file:///home/doug/.config/hyprland-preview-share-picker/colors.css");
 
 @define-color muted alpha(@text, 0.6);
-@define-color primary_hover mix(@primary, @background, 0.25);
-@define-color on_primary @background;
+@define-color hover_fill alpha(@text, 0.06);
+@define-color selected_fill alpha(@text, 0.1);
 
 * {
     all: unset;
     font-family: "JetBrainsMono Nerd Font Propo";
-    font-size: 14px;
+    font-size: 13px;
     color: @text;
 }
 
-/* The picker is a layer-shell surface, so Hyprland adds no border or
-   rounding: the window draws its own. */
+/* The picker is a layer-shell surface, so Hyprland adds no rounding: the
+   window draws its own. */
 .window {
     background-color: @background;
-    border: solid 1px @surface_container_high;
     border-radius: 16px;
     padding: 4px;
 }
@@ -35,16 +34,15 @@ tabs > tab {
 }
 
 tabs > tab:hover {
-    background-color: @surface_container;
+    background-color: @hover_fill;
 }
 
 tabs > tab:checked {
-    background-color: @surface_container_high;
+    background-color: @selected_fill;
 }
 
 .tab-label {
     color: @muted;
-    font-weight: 600;
     transition: color 0.15s ease;
 }
 
@@ -64,17 +62,15 @@ tabs > tab:checked > .tab-label {
 
 flowboxchild > .card,
 button > .card {
-    border: solid 2px transparent;
-    border-radius: 10px;
-    background-color: @surface_container;
-    padding: 6px;
-    transition: all 0.15s ease;
+    border-radius: 8px;
+    background-color: @hover_fill;
+    padding: 8px;
+    transition: background-color 0.15s ease;
 }
 
 flowboxchild:hover > .card,
 button:hover > .card {
-    border-color: alpha(@primary, 0.45);
-    background-color: @surface_container_high;
+    background-color: @selected_fill;
 }
 
 flowboxchild:selected > .card,
@@ -83,8 +79,7 @@ flowboxchild:focus > .card,
 button:selected > .card,
 button:active > .card,
 button:focus > .card {
-    border-color: @primary;
-    background-color: @surface_container_high;
+    background-color: alpha(@text, 0.15);
 }
 
 .image {
@@ -94,22 +89,17 @@ button:focus > .card {
 .region-button {
     padding: 8px 18px;
     border-radius: 8px;
-    background-color: @primary;
-    transition: all 0.15s ease;
-}
-
-.region-button label {
-    color: @on_primary;
-    font-weight: 600;
+    background-color: alpha(@text, 0.15);
+    transition: background-color 0.15s ease;
 }
 
 .region-button:not(:disabled):hover,
 .region-button:not(:disabled):focus {
-    background-color: @primary_hover;
+    background-color: alpha(@text, 0.2);
 }
 
 .region-button:disabled {
-    background-color: @surface_container_high;
+    background-color: @hover_fill;
 }
 
 .region-button:disabled label {
