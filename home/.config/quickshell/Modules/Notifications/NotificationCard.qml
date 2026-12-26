@@ -129,6 +129,12 @@ Card {
                 }
 
                 Symbol {
+                    visible: hover.hovered
+                    text: PhosphorIcons.x
+                    onTapped: NotificationService.dismiss(card.modelData.id)
+                }
+
+                Symbol {
                     visible: card.menuActions.length > 0
                     text: PhosphorIcons.caretDown
                     rotation: card.menuExpanded ? 180 : 0
@@ -139,12 +145,6 @@ Card {
                             duration: Look.fade
                         }
                     }
-                }
-
-                Symbol {
-                    visible: hover.hovered
-                    text: PhosphorIcons.x
-                    onTapped: NotificationService.dismiss(card.modelData.id)
                 }
             }
         }
