@@ -37,8 +37,8 @@ Singleton {
     readonly property bool locked: lockedUntil > 0
     readonly property bool canSubmit: held.responseRequired && !submitted && !locked
     readonly property bool canChooseIdentity: held.identities.length > 1
-    readonly property var status: statusFor(held, submitted, failed, lockedUntil)
-    readonly property string instruction: instructionFor(held)
+    readonly property var status: statusFor(held, failed, lockedUntil)
+    readonly property string hint: hintFor(held)
 
     signal requestStarted
     signal attemptFailed
@@ -109,14 +109,14 @@ Singleton {
         };
     }
 
-    function instructionFor(request) {
+    function hintFor(request) {
         const identity = request.identities[request.selected];
         if (!identity || (!identity.isGroup && identity.name === currentUser))
-            return "Enter your password to allow this.";
-        return `Enter the password for ${identity.name} to allow this.`;
+            return request.prompt;
+        return `${request.prompt} for ${identity.name}`;
     }
 
-    function statusFor(request, submitted, failed, lockedUntil) {
+    function statusFor(request, failed, lockedUntil) {
         if (lockedUntil === Infinity)
             return {
                 error: true,
@@ -137,12 +137,7 @@ Singleton {
         if (failed)
             return {
                 error: true,
-                text: `${request.prompt} not accepted. Try again.`
-            };
-        if (submitted && !request.responseRequired)
-            return {
-                error: false,
-                text: `Checking ${request.prompt.toLowerCase()}…`
+                text: `Wrong ${request.prompt.toLowerCase()}, try again`
             };
         if (request.note)
             return {

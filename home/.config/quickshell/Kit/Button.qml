@@ -5,6 +5,7 @@ Rectangle {
 
     property string label: ""
     property bool danger: false
+    property bool main: false
     readonly property color ink: danger ? Look.danger : Look.text
 
     signal tapped
@@ -12,7 +13,7 @@ Rectangle {
     implicitWidth: text.implicitWidth + Look.gap * 3
     implicitHeight: Look.rowHeight
     radius: Look.radius
-    color: Qt.alpha(ink, (danger ? 0.15 : 0.07) + (state === "pressed" ? 0.12 : activeFocus ? 0.09 : state === "hover" ? 0.05 : 0))
+    color: Qt.alpha(ink, (danger || main ? 0.15 : 0.07) + (state === "pressed" ? 0.12 : activeFocus ? 0.09 : state === "hover" ? 0.05 : 0))
     opacity: enabled ? 1 : 0.4
     state: tap.pressed ? "pressed" : hover.hovered ? "hover" : ""
     activeFocusOnTab: enabled
