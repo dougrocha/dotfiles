@@ -45,7 +45,7 @@ qsv at <x> <y>               put the pointer at global x,y and send one motion e
 qsv click [x y]              left click, optionally after qsv at
 qsv rclick <x> <y>           the same with the right button
 qsv drag <x1> <y1> <x2> <y2> press, move in 5 steps, release
-qsv shot <name> [area]       grim into the run dir; area is bar, panel (also toasts), center, level, capture-toast,
+qsv shot <name> [area]       grim into the run dir; area is bar, panel (also toasts), center, volume, capture-toast,
                              or a geometry like "0,0 2560x1440"; without one, every monitor
 qsv layers [prefix]          mapped layer namespaces, optionally filtered by prefix
 qsv pixel <png> <x> <y>      color of one pixel
@@ -119,7 +119,7 @@ area() {
     bar) echo "$((w - 660)),0 660x40" ;;
     panel) echo "$((w - 410)),40 400x620" ;;
     center) echo "$((w / 2 - 200)),0 400x760" ;;
-    level) echo "$((w / 2 - 200)),$((h - 140)) 400x100" ;;
+    volume) echo "$((w / 2 - 200)),$((h - 140)) 400x100" ;;
     capture-toast) echo "$((w - 460)),$((h - 240)) 460x240" ;;
     *) echo "$1" ;;
   esac

@@ -13,9 +13,9 @@ Singleton {
 
     readonly property int panelWidth: 360
     readonly property int menuWidth: 240
-    readonly property int levelWidth: 260
-    readonly property int levelMargin: 67
-    readonly property int levelNumber: 48
+    readonly property int volumeOsdWidth: 260
+    readonly property int volumeOsdMargin: 67
+    readonly property int volumeOsdNumber: 48
     readonly property int number: 56
     readonly property int cover: 56
     readonly property int elapsed: 40

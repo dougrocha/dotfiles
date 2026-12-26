@@ -7,7 +7,7 @@ Singleton {
 
     readonly property bool shown: hideTimer.running
     property bool mic: false
-    readonly property real level: mic ? AudioService.sourceVolume : AudioService.volume
+    readonly property real volume: mic ? AudioService.sourceVolume : AudioService.volume
     readonly property bool muted: mic ? AudioService.sourceMuted : AudioService.muted
 
     property var _lastSeen: ({})
