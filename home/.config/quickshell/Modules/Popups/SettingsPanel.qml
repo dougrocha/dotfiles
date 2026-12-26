@@ -12,11 +12,7 @@ Column {
     id: panel
 
     signal closeRequested
-
-    function hyprshutdown(title: string, postCommand: string): void {
-        const post = postCommand ? ` --post-cmd '${postCommand}'` : "";
-        Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.exec_cmd([[hyprshutdown -t '${title}'${post}]])`]);
-    }
+    signal powerRequested(var request)
 
     function refresh(): void {
         IdleService.refresh();
@@ -155,19 +151,34 @@ Column {
         ListRow {
             icon: PhosphorIcons.signOut
             label: "Log Out"
-            onTapped: panel.hyprshutdown("Logging out...", "")
+            onTapped: panel.powerRequested({
+                title: "Log out?",
+                action: "Log Out",
+                progress: "Logging out...",
+                after: ""
+            })
         }
 
         ListRow {
             icon: PhosphorIcons.arrowClockwise
             label: "Restart"
-            onTapped: panel.hyprshutdown("Restarting...", "systemctl reboot")
+            onTapped: panel.powerRequested({
+                title: "Restart?",
+                action: "Restart",
+                progress: "Restarting...",
+                after: "systemctl reboot"
+            })
         }
 
         ListRow {
             icon: PhosphorIcons.power
             label: "Shut Down"
-            onTapped: panel.hyprshutdown("Shutting down...", "shutdown -P 0")
+            onTapped: panel.powerRequested({
+                title: "Shut down?",
+                action: "Shut Down",
+                progress: "Shutting down...",
+                after: "shutdown -P 0"
+            })
         }
     }
 }
