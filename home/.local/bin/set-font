@@ -23,7 +23,7 @@ if [[ ! -s "$FONT_CONF" ]]; then
 <fontconfig>
   <match target="pattern">
     <test name="family" qual="any"><string>sans-serif</string></test>
-    <edit name="family" mode="assign" binding="strong"><string>Liberation Sans</string></edit>
+    <edit name="family" mode="assign" binding="strong"><string>Inter</string></edit>
   </match>
 
   <match target="pattern">
@@ -75,7 +75,7 @@ EOF
 fi
 
 xmlstarlet ed -L \
-  -u "//match[test/string='$category']/edit[@name='family']/string" \
+  -u "//match[test/string='$category']/edit[@name='family' and @mode='assign']/string" \
   -v "$font_name" \
   "$FONT_CONF"
 
