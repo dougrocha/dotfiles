@@ -16,6 +16,7 @@ Scope {
         } else {
             armDelay.stop();
             grab.active = false;
+            grab.windows = [];
         }
     }
 
@@ -23,7 +24,6 @@ Scope {
         id: grab
 
         active: false
-        windows: root.windows
         onCleared: root.dismissed()
     }
 
@@ -31,6 +31,13 @@ Scope {
         id: armDelay
 
         interval: 50
-        onTriggered: grab.active = root.active
+        onTriggered: {
+            grab.windows = root.windows.slice(0, 1);
+            grab.active = true;
+            Qt.callLater(() => {
+                if (root.active)
+                    grab.windows = root.windows;
+            });
+        }
     }
 }
