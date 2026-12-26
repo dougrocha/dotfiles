@@ -36,21 +36,18 @@ Item {
                 duration: Look.fade
             }
         }
-    }
 
-    HoverHandler {
-        id: hover
+        HoverHandler {
+            id: hover
+        }
 
-        margin: Look.gap
-    }
+        TapHandler {
+            id: tap
 
-    TapHandler {
-        id: tap
-
-        margin: Look.gap
-        enabled: !row.plain
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onTapped: row.tapped()
+            enabled: !row.plain
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: row.tapped()
+        }
     }
 
     Icon {
