@@ -7,6 +7,7 @@ Item {
 
     property string label: ""
     property bool open: false
+    property bool clickable: true
     property real maxWidth: Infinity
     property string tooltipText: ""
     default property alias leading: leadingSlot.data
@@ -17,7 +18,7 @@ Item {
     implicitHeight: Theme.topBarHeight
 
     BarPlate {
-        color: root.open || tap.pressed ? Theme.fill.press : hover.hovered ? Theme.fill.hover : Theme.withAlpha(Theme.fill.hover, 0)
+        color: root.open || tap.pressed ? Theme.fill.press : hover.hovered && root.clickable ? Theme.fill.hover : Theme.withAlpha(Theme.fill.hover, 0)
     }
 
     Row {
@@ -49,11 +50,12 @@ Item {
 
     HoverHandler {
         id: hover
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
     TapHandler {
         id: tap
+        enabled: root.clickable
         gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.tapped()
     }

@@ -65,6 +65,10 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.space.xxs
 
+        RecordingButton {}
+
+        ShareIndicator {}
+
         SongTitle {
             id: songTitleItem
         }
@@ -72,6 +76,8 @@ Item {
         TraySection {
             id: traySection
         }
+
+        MicButton {}
 
         CpuIndicator {}
 

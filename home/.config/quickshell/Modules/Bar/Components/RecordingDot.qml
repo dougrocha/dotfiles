@@ -6,8 +6,8 @@ Rectangle {
 
     property bool pulsing: false
 
-    width: Theme.island.dot
-    height: Theme.island.dot
+    width: Theme.bar.dot
+    height: Theme.bar.dot
     radius: width / 2
     color: Theme.danger
 

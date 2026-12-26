@@ -9,7 +9,7 @@ IslandPane {
     property var record: null
     property var shownRecord: null
 
-    onRecordChanged: if (record?.kind === "posted")
+    onRecordChanged: if (record)
         shownRecord = record
 
     implicitWidth: row.implicitWidth

@@ -131,6 +131,7 @@ Singleton {
         readonly property int platePadding: root.space.sm
         readonly property int edgeMargin: root.space.md
         readonly property int songMaxWidth: 200
+        readonly property int dot: 8
         readonly property real tintTop: 0.25
         readonly property real tintMid: 0.12
     }
@@ -164,12 +165,8 @@ Singleton {
         readonly property int compactHeight: root.topBarHeight - 8
         readonly property int compactPadding: 28
         readonly property int lineHeight: 20
-        readonly property int detailsPadding: 12
         readonly property int alertTextMaxWidth: 320
         readonly property int alertTrackWidth: 80
-        readonly property int dot: 8
-        readonly property int stopHeight: 24
-        readonly property int stopPadding: 24
     }
 
     readonly property QtObject row: QtObject {

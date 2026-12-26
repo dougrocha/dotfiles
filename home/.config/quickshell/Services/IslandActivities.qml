@@ -196,12 +196,10 @@ Singleton {
         function state(): string {
             return JSON.stringify({
                 revealed: IslandService.revealed,
-                mode: IslandService.mode,
                 current: IslandService.current?.id ?? null,
                 bubble: IslandService.bubble?.id ?? null,
                 activities: IslandService.activities.map(a => ({
                             id: a.id,
-                            kind: a.kind,
                             priority: a.priority,
                             text: a.text ?? "",
                             progress: a.progress ?? -1,
