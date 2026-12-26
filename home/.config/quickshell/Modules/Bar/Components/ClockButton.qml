@@ -23,7 +23,7 @@ ClockWidget {
     verticalAlignment: Text.AlignVCenter
     color: Theme.text.primary
     font.pixelSize: Theme.type.mono.size
-    font.family: Theme.font.ui
+    font.family: Theme.font.mono
     font.weight: Theme.type.mono.weight
     font.letterSpacing: Theme.type.mono.tracking
     scale: clockTap.pressed ? Theme.motion.pressScale : 1
