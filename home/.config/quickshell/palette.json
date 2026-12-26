@@ -7,5 +7,6 @@
   "subtext": "#bab0ab",
   "muted": "#8c7b73",
   "accent": "#ffb58f",
-  "accentText": "#542202"
+  "accentText": "#542202",
+  "danger": "#ff5f57"
 }
