@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Components
 import qs.Constants
+import qs.Kit
 import qs.Services
 
 Variants {
@@ -21,7 +22,7 @@ Variants {
         mask: Region {}
 
         anchors.bottom: true
-        margins.bottom: Theme.level.bottomMargin
+        margins.bottom: Look.levelMargin
         implicitWidth: card.width
         implicitHeight: card.height
         visible: presence.mapped
@@ -32,51 +33,46 @@ Variants {
             active: LevelService.shown
         }
 
-        Rectangle {
+        Card {
             id: card
 
-            width: row.implicitWidth + Theme.space.xl * 2
-            height: Theme.level.height
-            radius: Theme.radius.hud
-            color: Theme.colors.surface
-            border.width: 1
-            border.color: Theme.stroke.hairline
+            width: Look.levelWidth
+            height: implicitHeight
+            head: Look.gap
             opacity: presence.progress
 
             Row {
-                id: row
+                width: parent.width
+                height: Look.rowHeight
+                spacing: Look.gap
 
-                anchors.centerIn: parent
-                spacing: Theme.space.xl
+                Icon {
+                    id: glyph
 
-                Text {
+                    width: Look.icon
                     anchors.verticalCenter: parent.verticalCenter
                     text: {
                         if (LevelService.mic)
                             return LevelService.muted ? PhosphorIcons.microphoneSlash : PhosphorIcons.microphone;
                         return AudioService.speakerGlyph(LevelService.level, LevelService.muted);
                     }
-                    color: LevelService.muted ? Theme.text.secondary : Theme.text.primary
-                    font.pixelSize: Theme.icon.lg
-                    font.family: Theme.font.icon
                 }
 
-                ProgressTrack {
+                Line {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.level.trackWidth
-                    fraction: Math.min(LevelService.level, 1)
-                    fillColor: LevelService.muted ? Theme.text.tertiary : Theme.text.primary
-                    fillDuration: Theme.motion.instant
+                    width: parent.width - glyph.width - number.width - Look.gap * 2
+                    value: Math.min(LevelService.level, 1)
+                    ink: LevelService.muted ? Look.quiet : Look.text
                 }
 
-                Text {
+                Label {
+                    id: number
+
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.level.labelWidth
+                    width: Look.levelNumber
                     horizontalAlignment: Text.AlignRight
-                    text: LevelService.muted ? "Muted" : LevelService.mic ? "Live" : Math.round(LevelService.level * 100) + "%"
-                    color: Theme.text.primary
-                    font.pixelSize: Theme.type.title.size
-                    font.family: Theme.font.ui
+                    kind: "value"
+                    text: LevelService.muted ? "muted" : LevelService.mic ? "live" : Math.round(LevelService.level * 100) + "%"
                 }
             }
         }
