@@ -1,0 +1,8 @@
+[Unit]
+Description=Lock screen
+Documentation=https://github.com/dougrocha/screensaver
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+# If the lock can't start or crashes, hyprlock takes its place.
+ExecStart=/bin/sh -c '"$HOME/.local/bin/screensaver" -lock || exec hyprlock'

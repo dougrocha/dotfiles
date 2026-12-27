@@ -73,7 +73,7 @@ cmd_doctor() {
   check "quickshell answers IPC" 'qs ipc show | grep -q "target screenshot-overlay"' "wait 1s after a reload"
   check "last reload clean" '[[ -z $(cmd_log) ]]' "run: qsv log"
   check "Hyprland answers" 'hyprctl monitors -j | jq -e "length > 0"' "not in a Hyprland session"
-  check "the screen is not locked" '! pidof hyprlock' "every shot shows the lock screen; ask the user to unlock it"
+  check "the screen is not locked" '! systemctl --user is-active --quiet screen-lock' "every shot shows the lock screen; ask the user to unlock it"
   check "every monitor is on" 'hyprctl monitors -j | jq -e "all(.dpmsStatus)"' "a sleeping monitor can't be captured; ask the user to wake it"
   check "ydotoold accepts input" 'ydotool mousemove -x 0 -y 0' "sudo rm -f $YDOTOOL_SOCKET; sudo -b ydotoold --socket-path=$YDOTOOL_SOCKET --socket-own=$(id -u):$(id -g)"
   check "grim, magick, jq, wtype installed" 'command -v grim && command -v magick && command -v jq && command -v wtype' "paru -S grim imagemagick jq wtype"
