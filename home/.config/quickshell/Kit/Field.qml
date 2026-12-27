@@ -21,7 +21,7 @@ Column {
         height: Look.rowHeight
         radius: Look.radius
         opacity: field.busy ? 0.4 : 1
-        color: field.error !== "" ? Qt.alpha(Look.danger, 0.15) : input.activeFocus ? Look.focus : Look.hover
+        color: field.error !== "" ? Qt.alpha(Look.danger, 0.15) : input.activeFocus ? Look.press : Look.hover
 
         Behavior on color {
             ColorAnimation {
