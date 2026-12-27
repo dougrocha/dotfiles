@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import qs.Constants
 import qs.Kit
@@ -58,12 +59,18 @@ PopupWindow {
     Card {
         id: card
 
+        readonly property Item focusItem: Window.activeFocusItem
+
+        onFocusItemChanged: Qt.callLater(() => {
+            if (root.open && !holds(focusItem))
+                forceActiveFocus();
+        })
+
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         height: implicitHeight
         menu: root.menu
-        pad: root.menu ? Theme.row.inset : Look.pad
         maxHeight: root.availableHeight
         opacity: presence.progress
         transform: Scale {

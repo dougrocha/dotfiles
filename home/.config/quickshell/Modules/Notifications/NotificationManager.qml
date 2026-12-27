@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Components
 import qs.Constants
+import qs.Kit
 import qs.Services
 
 Variants {
@@ -38,7 +39,7 @@ Variants {
             right: true
         }
 
-        implicitWidth: Theme.toast.width + Theme.space.lg
+        implicitWidth: Look.panelWidth + Theme.space.lg
 
         implicitHeight: Math.max(1, modelData.height - Theme.topBarHeight)
 
@@ -48,7 +49,7 @@ Variants {
             anchors.right: parent.right
             anchors.topMargin: Theme.space.lg
             anchors.rightMargin: Theme.space.lg
-            width: Theme.toast.width
+            width: Look.panelWidth
             spacing: Theme.space.sm
 
             HoverHandler {
@@ -81,10 +82,8 @@ Variants {
                     readonly property bool leaving: modelData?.leaving === true
                     property bool entered: false
 
-                    readonly property int badgeInset: Theme.space.lg
-
                     width: cardColumn.width
-                    height: leaving || !entered ? 0 : card.height + badgeInset
+                    height: leaving || !entered ? 0 : card.height + card.y
                     clip: true
                     opacity: leaving ? 0 : 1
 
@@ -114,12 +113,11 @@ Variants {
 
                     NotificationCard {
                         id: card
-                        x: delegateWrapper.badgeInset + (delegateWrapper.entered ? 0 : delegateWrapper.width)
+                        x: delegateWrapper.entered ? 0 : delegateWrapper.width
                         SpringMotion on x {}
-                        y: delegateWrapper.badgeInset
-                        width: delegateWrapper.width - delegateWrapper.badgeInset
+                        y: Theme.space.lg
+                        width: delegateWrapper.width
                         modelData: delegateWrapper.modelData
-                        enabled: !delegateWrapper.leaving
                     }
                 }
             }
@@ -142,24 +140,20 @@ Variants {
 
                     anchors.right: parent.right
                     y: Theme.space.sm
-                    width: moreLabel.implicitWidth + Theme.space.lg * 2
-                    height: moreLabel.implicitHeight + Theme.space.xs * 2
-                    radius: height / 2
-                    color: Theme.colors.surface
-                    border.width: 1
-                    border.color: Theme.stroke.hairline
+                    width: moreLabel.implicitWidth + Look.gap * 2
+                    height: Look.buttonSmall
+                    radius: Look.small
+                    color: Look.surface
                     opacity: presence.progress
                     scale: presence.scale
                     transformOrigin: Item.Top
 
-                    Text {
+                    Label {
                         id: moreLabel
 
                         anchors.centerIn: parent
+                        kind: "caption"
                         text: NotificationService.queuedCount + " more"
-                        color: Theme.text.secondary
-                        font.family: Theme.font.ui
-                        font.pixelSize: Theme.type.caption.size
                     }
                 }
             }

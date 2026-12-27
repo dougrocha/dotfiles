@@ -2,78 +2,102 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.Components
 import qs.Constants
+import qs.Kit
 import qs.Services
 
 Column {
     id: panel
 
-    spacing: Theme.space.xl
+    property string asking: ""
 
-    readonly property var devices: BluetoothService.connectedRows.concat(BluetoothService.pairedRows)
-
-    PanelHeader {
-        title: "Bluetooth"
-
-        Switch {
-            active: BluetoothService.powered
-            onToggled: BluetoothService.togglePower()
-        }
+    function reset(): void {
+        asking = "";
     }
 
-    PanelGroup {
-        label: "Devices"
-        visible: panel.devices.length > 0
+    spacing: Look.group
 
-        Column {
-            width: parent.width
+    ListRow {
+        height: Look.titleHeight
+        kind: "title"
+        label: "Bluetooth"
+        value: !BluetoothService.available ? "" : BluetoothService.powered ? "on" : "off"
+        plain: !BluetoothService.available
+        onTapped: BluetoothService.togglePower()
+    }
 
-            Repeater {
-                model: ScriptModel {
-                    values: panel.devices
-                    objectProp: "address"
+    Section {
+        title: "Devices"
+        empty: BluetoothService.available ? "No devices" : "No Bluetooth adapter"
+
+        Repeater {
+            model: ScriptModel {
+                values: BluetoothService.connectedRows.concat(BluetoothService.pairedRows)
+                objectProp: "address"
+            }
+
+            delegate: ListRow {
+                id: device
+
+                required property var modelData
+                readonly property bool asking: panel.asking === modelData.address
+
+                enabled: BluetoothService.powered
+                icon: modelData.icon
+                label: modelData.label
+                value: asking || !enabled ? "" : BluetoothService.rowStatus(modelData)
+                on: enabled && modelData.connected
+                onTapped: {
+                    if (!asking)
+                        BluetoothService.activate(modelData);
                 }
 
-                delegate: DeviceRow {
-                    id: deviceRow
+                Symbol {
+                    visible: device.modelData.known && !device.asking && (device.state !== "" || device.activeFocus || activeFocus)
+                    text: PhosphorIcons.x
+                    onTapped: {
+                        panel.asking = device.modelData.address;
+                        cancel.forceActiveFocus();
+                    }
+                }
 
-                    required property var modelData
-                    label: modelData.label
-                    detail: BluetoothService.rowStatus(modelData)
-                    selected: modelData.connected
-                    onTapped: BluetoothService.activate(modelData)
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: device.asking
+                    height: Look.buttonSmall
+                    danger: true
+                    label: "Forget"
+                    onTapped: {
+                        panel.forceActiveFocus();
+                        panel.reset();
+                        BluetoothService.forget(device.modelData);
+                    }
+                }
 
-                    IconActionButton {
-                        visible: deviceRow.modelData.known && deviceRow.hovered
-                        size: 22
-                        danger: true
-                        glyph: PhosphorIcons.x
-                        onTapped: BluetoothService.forget(deviceRow.modelData)
+                Button {
+                    id: cancel
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: device.asking
+                    height: Look.buttonSmall
+                    label: "Cancel"
+                    onTapped: {
+                        panel.reset();
+                        device.forceActiveFocus();
                     }
                 }
             }
         }
     }
 
-    Text {
-        visible: panel.devices.length === 0
-        width: parent.width
-        text: {
-            if (!BluetoothService.available)
-                return "No Bluetooth adapter";
-            if (!BluetoothService.powered)
-                return "Bluetooth is off";
-            return "No paired devices";
+    Section {
+        ListRow {
+            icon: PhosphorIcons.gear
+            label: "Bluetooth Settings…"
+            onTapped: {
+                Visibilities.dismissAll();
+                Quickshell.execDetached(["launch-or-focus-tui", "bluetui"]);
+            }
         }
-        color: Theme.text.tertiary
-        font.family: Theme.font.ui
-        font.pixelSize: Theme.type.body.size
-        wrapMode: Text.WordWrap
-    }
-
-    PanelFooterLink {
-        label: "Bluetooth Settings…"
-        command: ["launch-or-focus-tui", "bluetui"]
     }
 }

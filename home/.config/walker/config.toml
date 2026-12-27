@@ -9,9 +9,9 @@ single_click_activation = true
 resume_last_query = false
 
 [placeholders]
-"default" = { input = "Search for apps and commands…", list = "No Results" }
+"default" = { input = "Search for apps and commands…", list = "No results" }
 "clipboard" = { input = "Search clipboard history…", list = "Nothing copied yet" }
-"symbols" = { input = "Search symbols…", list = "No Results" }
+"symbols" = { input = "Search symbols…", list = "No results" }
 
 [keybinds]
 quick_activate = []

@@ -2,83 +2,108 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.Components
 import qs.Constants
+import qs.Kit
 import qs.Services
 
 Column {
     id: panel
 
-    spacing: Theme.space.xl
+    spacing: Look.group
 
-    PanelHeader {
-        title: "Sound"
+    component VolumeRow: Row {
+        id: volumeRow
+
+        required property string icon
+        required property real volume
+        required property bool muted
+
+        signal muteToggled
+        signal moved(real value)
+
+        width: parent.width
+        spacing: Look.gap
+
+        Symbol {
+            id: mute
+
+            text: volumeRow.icon
+            onTapped: volumeRow.muteToggled()
+        }
+
+        Slider {
+            width: parent.width - mute.width - Look.gap
+            value: volumeRow.volume
+            muted: volumeRow.muted
+            number: muted ? "muted" : Math.round(value * 100) + "%"
+            onMoved: value => volumeRow.moved(value)
+        }
     }
 
-    PanelGroup {
-        label: "Output"
+    Label {
+        kind: "title"
+        text: "Sound"
+    }
 
-        VolumeSlider {
-            width: parent.width
-            boundValue: AudioService.volume
+    Section {
+        title: "Output"
+
+        VolumeRow {
+            icon: AudioService.speakerGlyph(AudioService.volume, AudioService.muted)
+            volume: AudioService.volume
             muted: AudioService.muted
-            glyph: AudioService.speakerGlyph(AudioService.volume, AudioService.muted)
-            onMoved: AudioService.setVolume(value)
+            onMuteToggled: AudioService.toggleMute()
+            onMoved: value => AudioService.setVolume(value)
         }
 
-        Column {
-            width: parent.width
+        Repeater {
+            model: ScriptModel {
+                values: AudioService.visibleSinks
+                objectProp: "id"
+            }
 
-            Repeater {
-                model: ScriptModel {
-                    values: AudioService.visibleSinks
-                    objectProp: "id"
-                }
+            delegate: ListRow {
+                required property var modelData
 
-                delegate: DeviceRow {
-                    required property var modelData
-                    label: AudioService.shortLabel(modelData)
-                    selected: modelData.id === AudioService.sink?.id
-                    onTapped: AudioService.setAudioSink(modelData)
-                }
+                icon: AudioService.deviceIcon(modelData)
+                label: AudioService.shortLabel(modelData)
+                on: modelData.id === AudioService.sink?.id
+                onTapped: AudioService.setAudioSink(modelData)
             }
         }
     }
 
-    PanelGroup {
-        label: "Input"
+    Section {
+        title: "Input"
 
-        VolumeSlider {
-            width: parent.width
-            boundValue: AudioService.sourceVolume
+        VolumeRow {
+            icon: AudioService.sourceMuted ? PhosphorIcons.microphoneSlash : PhosphorIcons.microphone
+            volume: AudioService.sourceVolume
             muted: AudioService.sourceMuted
-            glyph: AudioService.sourceMuted ? PhosphorIcons.microphoneSlash : PhosphorIcons.microphone
-            onMoved: AudioService.setSourceVolumeValue(value)
+            onMuteToggled: AudioService.toggleSourceMute()
+            onMoved: value => AudioService.setSourceVolumeValue(value)
         }
 
-        Column {
-            width: parent.width
+        Repeater {
+            model: ScriptModel {
+                values: AudioService.visibleSources
+                objectProp: "id"
+            }
 
-            Repeater {
-                model: ScriptModel {
-                    values: AudioService.visibleSources
-                    objectProp: "id"
-                }
+            delegate: ListRow {
+                required property var modelData
 
-                delegate: DeviceRow {
-                    required property var modelData
-                    label: AudioService.shortLabel(modelData)
-                    selected: modelData.id === AudioService.source?.id
-                    onTapped: AudioService.setAudioSource(modelData)
-                }
+                icon: AudioService.deviceIcon(modelData)
+                label: AudioService.shortLabel(modelData)
+                on: modelData.id === AudioService.source?.id
+                onTapped: AudioService.setAudioSource(modelData)
             }
         }
     }
 
-    PanelGroup {
-        label: "Apps"
-        visible: AudioService.streamGroups.length > 0
-        spacing: Theme.space.lg
+    Section {
+        title: "Apps"
+        empty: "No app is playing"
 
         Repeater {
             model: ScriptModel {
@@ -86,61 +111,34 @@ Column {
                 objectProp: "key"
             }
 
-            delegate: Column {
+            delegate: ListRow {
                 id: app
 
                 required property var modelData
-                readonly property bool muted: AudioService.getGroupMuted(modelData)
-                readonly property real volume: AudioService.getGroupVolume(modelData)
-                readonly property string playing: MprisService.nowPlayingFor(modelData.name)
 
-                width: parent.width
-                spacing: Theme.space.sm
+                plain: true
+                icon: PhosphorIcons.appWindow
+                label: modelData.name
 
-                Item {
-                    width: parent.width
-                    height: appName.height
-
-                    Text {
-                        id: appName
-
-                        width: Math.min(implicitWidth, parent.width)
-                        text: app.modelData.name
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: Theme.text.primary
-                        font.family: Theme.font.ui
-                        font.pixelSize: Theme.type.body.size
-                    }
-
-                    Text {
-                        anchors.left: appName.right
-                        anchors.leftMargin: Theme.space.sm
-                        anchors.right: parent.right
-                        anchors.baseline: appName.baseline
-                        visible: app.playing !== ""
-                        text: app.playing
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: Theme.text.tertiary
-                        font.family: Theme.font.ui
-                        font.pixelSize: Theme.type.caption.size
-                    }
-                }
-
-                VolumeSlider {
-                    width: parent.width
-                    boundValue: app.volume
-                    muted: app.muted
-                    glyph: AudioService.speakerGlyph(app.volume, app.muted)
-                    onMoved: AudioService.setGroupVolume(app.modelData, value)
+                Slider {
+                    width: Look.appSlider
+                    value: AudioService.getGroupVolume(app.modelData)
+                    muted: AudioService.getGroupMuted(app.modelData)
+                    number: muted ? "muted" : Math.round(value * 100) + "%"
+                    onMoved: value => AudioService.setGroupVolume(app.modelData, value)
                 }
             }
         }
     }
 
-    PanelFooterLink {
-        label: "Sound Settings…"
-        command: ["launch-or-focus-tui", "wiremix"]
+    Section {
+        ListRow {
+            icon: PhosphorIcons.gear
+            label: "Sound Settings…"
+            onTapped: {
+                Visibilities.dismissAll();
+                Quickshell.execDetached(["launch-or-focus-tui", "wiremix"]);
+            }
+        }
     }
 }

@@ -60,15 +60,15 @@ Singleton {
     function rowStatus(row: var): string {
         const action = pendingAction(row.address);
         if (action === "forgetting")
-            return "Forgetting";
+            return "forgetting";
         if (action === "disconnecting" || row.state === BluetoothDeviceState.Disconnecting)
-            return "Disconnecting";
+            return "disconnecting";
         if (action === "pairing")
-            return "Pairing";
+            return "pairing";
         if (action === "connecting" || row.state === BluetoothDeviceState.Connecting)
-            return "Connecting";
+            return "connecting";
         if (row.connected)
-            return batteryLabel(row.address) || "Connected";
+            return batteryLabel(row.address) || "connected";
         return "";
     }
 
@@ -82,6 +82,8 @@ Singleton {
 
     function deviceIcon(icon) {
         const name = icon || "";
+        if (name === "audio-card")
+            return PhosphorIcons.speakerHigh;
         if (name.includes("audio") || name.includes("headset"))
             return PhosphorIcons.headphones;
         if (name.includes("mouse"))

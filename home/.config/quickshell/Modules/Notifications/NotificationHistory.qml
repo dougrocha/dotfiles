@@ -1,234 +1,85 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
 import qs.Components
 import qs.Constants
+import qs.Kit
 import qs.Services
 import "NotificationFormat.js" as NotificationFormat
 
 Column {
     id: root
 
-    required property int bleed
-
     property var expandedApps: ({})
 
-    function setExpanded(app, value) {
+    readonly property var groups: {
+        const map = new Map();
+        for (const n of NotificationService.history) {
+            const app = NotificationService.appDisplayName(n.appName ?? "");
+            if (!map.has(app))
+                map.set(app, {
+                    app: app,
+                    items: []
+                });
+            map.get(app).items.push(n);
+        }
+        return [...map.values()];
+    }
+
+    function setExpanded(app: string, value: bool): void {
         const next = Object.assign({}, expandedApps);
         next[app] = value;
         expandedApps = next;
     }
 
-    readonly property var groups: {
-        const map = new Map();
-        for (const n of NotificationService.history) {
-            const key = NotificationService.appDisplayName(n.appName ?? "");
-            if (!map.has(key))
-                map.set(key, {
-                    id: key,
-                    app: key,
-                    items: []
-                });
-            map.get(key).items.push(n);
-        }
-        return [...map.values()];
-    }
-
-    component HistoryRow: Item {
-        id: row
-
-        required property var modelData
-        required property int index
-
-        readonly property bool isCritical: modelData.urgency === NotificationUrgency.Critical
-
-        property bool revealed: false
-
-        height: rowContent.implicitHeight + Theme.space.sm * 2
-        opacity: (index === 0 || revealed) ? 1 : 0
-        transform: Translate {
-            y: (1 - row.opacity) * -Theme.motion.nudge
-        }
-
-        ContentFade on opacity {}
-
-        Component.onCompleted: revealed = true
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.leftMargin: -root.bleed
-            anchors.rightMargin: -root.bleed
-            radius: Theme.radius.row
-            color: rowHover.hovered ? Theme.fill.hover : Theme.withAlpha(Theme.fill.hover, 0)
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theme.motion.fast
-                }
-            }
-        }
-
-        HoverHandler {
-            id: rowHover
-        }
-
-        ColumnLayout {
-            id: rowContent
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.space.xxs
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.space.sm
-
-                Rectangle {
-                    visible: row.isCritical
-                    Layout.preferredWidth: 6
-                    Layout.preferredHeight: 6
-                    Layout.alignment: Qt.AlignVCenter
-                    radius: width / 2
-                    color: Theme.danger
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: row.modelData.summary || row.modelData.body
-                    color: Theme.text.primary
-                    font.family: Theme.font.ui
-                    font.pixelSize: Theme.type.body.size
-                    font.weight: Theme.type.title.weight
-                    elide: Text.ElideRight
-                }
-
-                Item {
-                    Layout.preferredWidth: Math.max(timeLabel.implicitWidth, Theme.icon.xs)
-                    Layout.preferredHeight: timeLabel.implicitHeight
-
-                    Text {
-                        id: timeLabel
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        opacity: rowHover.hovered ? 0 : 1
-                        text: NotificationFormat.relativeTime(row.modelData.timestamp ?? Date.now())
-                        color: Theme.text.tertiary
-                        font.family: Theme.font.ui
-                        font.pixelSize: Theme.type.caption.size
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Theme.motion.fast
-                            }
-                        }
-                    }
-
-                    IconActionButton {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: Theme.icon.xs
-                        glyphSize: Theme.icon.xs
-                        circular: true
-                        glyph: PhosphorIcons.x
-                        opacity: rowHover.hovered ? 1 : 0
-                        enabled: opacity > 0
-                        onTapped: NotificationService.removeFromHistory(row.modelData.id)
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Theme.motion.fast
-                            }
-                        }
-                    }
-                }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                visible: row.modelData.summary !== "" && text !== ""
-                text: NotificationFormat.styledBody(row.modelData.body, Theme.accent)
-                textFormat: Text.StyledText
-                color: Theme.text.secondary
-                font.family: Theme.font.ui
-                font.pixelSize: Theme.type.body.size
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                onLinkActivated: link => NotificationFormat.openBodyLink(link)
-            }
-        }
-    }
+    spacing: Look.gap
 
     Repeater {
         model: ScriptModel {
             values: root.groups
-            objectProp: "id"
+            objectProp: "app"
         }
 
         delegate: Column {
             id: group
 
             required property var modelData
-            required property int index
-
             readonly property int count: modelData.items.length
             readonly property bool expanded: root.expandedApps[modelData.app] === true && count > 1
 
             width: root.width
-            topPadding: index > 0 ? Theme.space.xl : 0
 
-            RowLayout {
-                width: parent.width
-                height: 16
-                spacing: Theme.space.sm
+            ListRow {
+                id: heading
 
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: group.modelData.app
-                    elide: Text.ElideRight
-                }
+                plain: group.count < 2
+                icon: PhosphorIcons.appWindow
+                label: group.modelData.app
+                value: plain ? "" : group.expanded ? "show less" : group.count + " notifications"
+                onTapped: root.setExpanded(group.modelData.app, !group.expanded)
 
-                TextLink {
-                    visible: group.count > 1
-                    text: group.expanded ? "Show less" : group.count + " notifications"
-                    onTapped: root.setExpanded(group.modelData.app, !group.expanded)
-                }
-
-                IconActionButton {
-                    size: 16
-                    circular: true
-                    glyphSize: Theme.icon.xxs
-                    glyph: PhosphorIcons.x
-                    opacity: groupHover.hovered ? 1 : 0
-                    enabled: opacity > 0
+                Symbol {
+                    visible: heading.state !== "" || heading.activeFocus || activeFocus
+                    text: PhosphorIcons.x
                     onTapped: NotificationService.clearApp(group.modelData.app)
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theme.motion.fast
-                        }
-                    }
                 }
             }
 
             Item {
-                id: clipper
-
-                x: -root.bleed
-                width: parent.width + root.bleed * 2
-                height: rows.implicitHeight
+                x: -Look.gap
+                width: parent.width + Look.gap * 2
+                height: messages.implicitHeight
                 clip: true
 
                 SizeMotion on height {}
 
                 Column {
-                    id: rows
-                    x: root.bleed
-                    width: parent.width - root.bleed * 2
+                    id: messages
+
+                    x: Look.gap
+                    width: group.width
 
                     Repeater {
                         model: ScriptModel {
@@ -236,15 +87,18 @@ Column {
                             objectProp: "id"
                         }
 
-                        delegate: HistoryRow {
-                            width: rows.width
+                        delegate: Message {
+                            required property var modelData
+
+                            title: modelData.summary || modelData.body.replace(/<[^>]+>/g, "")
+                            body: modelData.summary === "" ? "" : NotificationFormat.styledBody(modelData.body, Look.accent)
+                            time: NotificationFormat.relativeTime(modelData.timestamp ?? Date.now())
+                            failed: modelData.urgency === NotificationUrgency.Critical
+                            onDismissed: NotificationService.removeFromHistory(modelData.id)
+                            onLinkActivated: link => NotificationFormat.openBodyLink(link)
                         }
                     }
                 }
-            }
-
-            HoverHandler {
-                id: groupHover
             }
         }
     }

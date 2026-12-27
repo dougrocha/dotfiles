@@ -8,8 +8,6 @@ PanelScroll {
 
     signal closeRequested
 
-    bleed: 0
-
     TrayMenuList {
         width: parent.width
         menuHandle: card.menuHandle

@@ -106,10 +106,8 @@ Singleton {
     readonly property color accent: root.palette.accent
     readonly property color accentText: root.palette.accentText
     readonly property color danger: root.palette.danger
-    readonly property color dangerText: root.foregroundFor(root.danger)
     readonly property color caution: root.palette.caution
     readonly property color shadow: "#000000"
-    readonly property color knob: "#ffffff"
     readonly property list<color> markupInks: ["#e53935", "#ffcc00", "#007aff", "#ffffff", "#111111"]
 
     readonly property QtObject fill: QtObject {
@@ -122,7 +120,6 @@ Singleton {
     readonly property QtObject stroke: QtObject {
         readonly property color hairline: root.withAlpha(root.text.primary, 0.10)
         readonly property color strong: root.withAlpha(root.text.primary, 0.16)
-        readonly property color accent: root.accent
     }
 
     readonly property QtObject bar: QtObject {
@@ -136,37 +133,13 @@ Singleton {
         readonly property real tintMid: 0.12
     }
 
-    readonly property QtObject panel: QtObject {
-        readonly property int rowBleed: root.space.xl - root.row.inset
-        readonly property real visibleRows: 4.5
-    }
-
-    readonly property QtObject toast: QtObject {
-        readonly property int width: 372
-    }
-
-    readonly property QtObject dialog: QtObject {
-        readonly property int width: 400
-    }
-
     readonly property QtObject row: QtObject {
-        readonly property int tile: 44
         readonly property int menu: 36
         readonly property int action: 32
-        readonly property int separator: 17
         readonly property int control: 28
         readonly property int compact: 26
-        readonly property int badge: 20
         readonly property int button: 36
         readonly property int inset: 6
-        readonly property int gap: 10
-    }
-
-    readonly property QtObject control: QtObject {
-        readonly property int switchWidth: 34
-        readonly property int switchHeight: 18
-        readonly property int track: 4
-        readonly property int volumeHeight: 22
     }
 
     readonly property QtObject radius: QtObject {
@@ -175,7 +148,6 @@ Singleton {
         readonly property int row: 10
         readonly property int control: 8
         readonly property int small: 6
-        readonly property int track: 2
     }
 
     readonly property QtObject space: QtObject {
@@ -189,7 +161,6 @@ Singleton {
     }
 
     readonly property QtObject icon: QtObject {
-        readonly property int xxs: 12
         readonly property int xs: 14
         readonly property int sm: 16
         readonly property int md: 18
@@ -210,8 +181,6 @@ Singleton {
         readonly property int nudge: 4
         readonly property real scaleFrom: 0.95
         readonly property real pressScale: 0.94
-        readonly property int shakeDistance: 8
-        readonly property int shakeCycles: 3
         readonly property real springStiffness: 4.5
         readonly property real springDamping: 0.36
         readonly property real springEpsilon: 0.25
@@ -220,10 +189,6 @@ Singleton {
     readonly property QtObject type: QtObject {
         readonly property QtObject display: QtObject {
             readonly property int size: 21
-            readonly property int weight: Font.Medium
-        }
-        readonly property QtObject heading: QtObject {
-            readonly property int size: 17
             readonly property int weight: Font.Medium
         }
         readonly property QtObject title: QtObject {

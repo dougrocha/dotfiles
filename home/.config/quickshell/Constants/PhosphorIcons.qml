@@ -22,7 +22,6 @@ Singleton {
     readonly property string caretDown: String.fromCodePoint(0xE136)
     readonly property string caretRight: String.fromCodePoint(0xE13A)
     readonly property string caretLeft: String.fromCodePoint(0xE138)
-    readonly property string caretUpDown: String.fromCodePoint(0xE140)
 
     readonly property string bellSlash: String.fromCodePoint(0xE0D4)
 
@@ -47,7 +46,6 @@ Singleton {
     readonly property string speakerLow: String.fromCodePoint(0xE44C)
     readonly property string speakerNone: String.fromCodePoint(0xE44E)
     readonly property string speakerSlash: String.fromCodePoint(0xE45A)
-    readonly property string batteryCharging: String.fromCodePoint(0xE0BA)
     readonly property string bluetooth: String.fromCodePoint(0xE0DA)
     readonly property string bluetoothConnected: String.fromCodePoint(0xE0DC)
     readonly property string bluetoothSlash: String.fromCodePoint(0xE0DE)
@@ -55,6 +53,9 @@ Singleton {
     readonly property string lightbulb: String.fromCodePoint(0xE2DC)
     readonly property string moon: String.fromCodePoint(0xE330)
     readonly property string lockSimple: String.fromCodePoint(0xE308)
+    readonly property string signOut: String.fromCodePoint(0xE42A)
+    readonly property string arrowClockwise: String.fromCodePoint(0xE036)
+    readonly property string power: String.fromCodePoint(0xE3DA)
     readonly property string user: String.fromCodePoint(0xE4C2)
     readonly property string users: String.fromCodePoint(0xE4D6)
     readonly property string cpu: String.fromCodePoint(0xE610)

@@ -33,7 +33,6 @@ CSS_VARS = {
     "text": "text",
     "primary": "accent",
     "border": "muted",
-    "surface_container": "raised",
     "surface_container_high": "overlay",
     "danger": "danger",
 }
