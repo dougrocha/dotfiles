@@ -34,7 +34,8 @@ Column {
         Slider {
             width: parent.width - mute.width - Look.gap
             value: volumeRow.volume
-            number: volumeRow.muted ? "muted" : Math.round(value * 100) + "%"
+            muted: volumeRow.muted
+            number: muted ? "muted" : Math.round(value * 100) + "%"
             onMoved: value => volumeRow.moved(value)
         }
     }
@@ -122,7 +123,8 @@ Column {
                 Slider {
                     width: Look.appSlider
                     value: AudioService.getGroupVolume(app.modelData)
-                    number: AudioService.getGroupMuted(app.modelData) ? "muted" : Math.round(value * 100) + "%"
+                    muted: AudioService.getGroupMuted(app.modelData)
+                    number: muted ? "muted" : Math.round(value * 100) + "%"
                     onMoved: value => AudioService.setGroupVolume(app.modelData, value)
                 }
             }

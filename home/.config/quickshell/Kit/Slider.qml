@@ -7,6 +7,7 @@ Item {
     property real value: 0
     required property string number
     property bool holding: false
+    property bool muted: false
     readonly property alias position: control.value
 
     signal moved(real value)
@@ -60,6 +61,7 @@ Item {
                 width: parent.width
                 height: thickness
                 value: control.position
+                ink: slider.muted ? Look.quiet : Look.text
 
                 Behavior on thickness {
                     NumberAnimation {
