@@ -1,60 +1,27 @@
 import QtQuick
 import Quickshell
+import qs.Services
 
 QtObject {
     id: root
 
     required property var trayItem
-    readonly property var menuActionOverrides: [
-        {
-            "identities": ["localsend", "local send"],
-            "action": "Open"
-        }
-    ]
-    readonly property var launchOverrides: [
-        {
-            "identities": ["cider"],
-            "command": ["launch-cider"]
-        }
-    ]
-    readonly property var titleOverrides: [
-        {
-            "identities": ["localsend", "local send"],
-            "title": "LocalSend"
-        }
-    ]
-
-    function identity() {
-        return `${root.trayItem?.id || ""} ${root.trayItem?.title || ""}`.toLowerCase();
-    }
-
-    function matches(override) {
-        const trayIdentity = root.identity();
-        return override.identities.some(candidate => trayIdentity.includes(candidate));
-    }
+    readonly property var app: TrayApps.find(trayItem)
 
     function triggerPrimaryAction() {
-        for (const override of root.launchOverrides) {
-            if (root.matches(override)) {
-                Quickshell.execDetached(override.command);
-                return true;
-            }
+        if (root.app?.click) {
+            Quickshell.execDetached(root.app.click);
+            return true;
         }
-        for (const override of root.menuActionOverrides) {
-            if (root.matches(override))
-                return root.triggerMenuEntry(override.action);
-        }
-        return false;
+        return root.app?.clickMenu ? root.triggerMenuEntry(root.app.clickMenu) : false;
     }
 
     function displayTitle() {
         if (!root.trayItem)
             return "";
 
-        for (const override of root.titleOverrides) {
-            if (root.matches(override))
-                return override.title;
-        }
+        if (root.app?.title)
+            return root.app.title;
 
         if (root.trayItem.tooltipTitle)
             return root.trayItem.tooltipTitle;

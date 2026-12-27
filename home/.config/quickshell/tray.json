@@ -1,0 +1,5 @@
+{
+  "cider": { "icon": "playCircle", "click": ["launch-cider"] },
+  "discord": { "icon": "discordLogo", "unreadDot": true },
+  "localsend": { "title": "LocalSend", "clickMenu": "Open" }
+}
