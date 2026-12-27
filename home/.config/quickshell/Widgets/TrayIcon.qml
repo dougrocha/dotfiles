@@ -31,7 +31,8 @@ Item {
         mipmap: true
         layer.enabled: true
         layer.effect: MultiEffect {
-            saturation: -1
+            colorization: 1
+            colorizationColor: Theme.text.secondary
         }
     }
 
@@ -39,8 +40,8 @@ Item {
         anchors.centerIn: parent
         visible: root.replacement !== null
         text: root.replacement?.glyph ?? ""
-        color: Theme.text.primary
-        font.family: Theme.font.icon
+        color: Theme.text.secondary
+        font.family: Theme.font.iconFill
         font.pixelSize: Theme.type.title.size
     }
 
