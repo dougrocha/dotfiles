@@ -59,4 +59,6 @@ Singleton {
     readonly property string user: String.fromCodePoint(0xE4C2)
     readonly property string users: String.fromCodePoint(0xE4D6)
     readonly property string cpu: String.fromCodePoint(0xE610)
+    readonly property string discordLogo: String.fromCodePoint(0xE61A)
+    readonly property string playCircle: String.fromCodePoint(0xE3D2)
 }

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.SystemTray
-import Quickshell.Widgets
 import qs.Components
 import qs.Constants
 import qs.Services
@@ -55,14 +54,10 @@ Rectangle {
         }
     }
 
-    IconImage {
-        id: trayIcon
+    TrayIcon {
         anchors.centerIn: parent
-        width: Theme.icon.sm
-        height: Theme.icon.sm
-        source: root.trayItem?.icon ?? ""
-        visible: status === Image.Ready && !root.dragging
-        mipmap: true
+        trayItem: root.trayItem
+        visible: !root.dragging
     }
 
     TrayItemOverrides {
