@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
-import Quickshell.Widgets
 import qs.Constants
 import qs.Modules.Popups
 import qs.Services
@@ -204,15 +203,12 @@ Item {
         y: (root.height - height) / 2
         x: root.mapFromItem(visibleRow, 0, 0).x + root.placeholderX()
     }
-    IconImage {
+    TrayIcon {
+        trayItem: root.draggedTrayItem
         visible: root.dragSource !== null
-        width: Theme.icon.sm
-        height: Theme.icon.sm
-        source: root.draggedTrayItem?.icon ?? ""
         x: root.dragPoint().x - width / 2
         y: root.dragPoint().y - height / 2
         z: 20
-        mipmap: true
     }
     Connections {
         target: SystemTray.items
