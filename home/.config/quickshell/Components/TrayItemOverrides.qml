@@ -11,6 +11,12 @@ QtObject {
             "action": "Open"
         }
     ]
+    readonly property var launchOverrides: [
+        {
+            "identities": ["cider"],
+            "command": ["launch-cider"]
+        }
+    ]
     readonly property var titleOverrides: [
         {
             "identities": ["localsend", "local send"],
@@ -28,6 +34,12 @@ QtObject {
     }
 
     function triggerPrimaryAction() {
+        for (const override of root.launchOverrides) {
+            if (root.matches(override)) {
+                Quickshell.execDetached(override.command);
+                return true;
+            }
+        }
         for (const override of root.menuActionOverrides) {
             if (root.matches(override))
                 return root.triggerMenuEntry(override.action);
