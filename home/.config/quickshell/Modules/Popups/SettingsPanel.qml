@@ -149,9 +149,12 @@ Column {
         }
 
         ListRow {
+            id: logOut
+
             icon: PhosphorIcons.signOut
             label: "Log Out"
             onTapped: panel.powerRequested({
+                row: logOut,
                 title: "Log out?",
                 action: "Log Out",
                 progress: "Logging out...",
@@ -160,9 +163,12 @@ Column {
         }
 
         ListRow {
+            id: restart
+
             icon: PhosphorIcons.arrowClockwise
             label: "Restart"
             onTapped: panel.powerRequested({
+                row: restart,
                 title: "Restart?",
                 action: "Restart",
                 progress: "Restarting...",
@@ -171,9 +177,12 @@ Column {
         }
 
         ListRow {
+            id: shutDown
+
             icon: PhosphorIcons.power
             label: "Shut Down"
             onTapped: panel.powerRequested({
+                row: shutDown,
                 title: "Shut down?",
                 action: "Shut Down",
                 progress: "Shutting down...",

@@ -35,7 +35,11 @@ Popup {
         visible: popup.asked !== null
         title: popup.asked?.title ?? ""
         action: popup.asked?.action ?? ""
-        onCancelled: popup.asked = null
+        onCancelled: {
+            const row = popup.asked.row;
+            popup.asked = null;
+            row.forceActiveFocus();
+        }
         onConfirmed: {
             popup.shutDown(popup.asked);
             popup.close();

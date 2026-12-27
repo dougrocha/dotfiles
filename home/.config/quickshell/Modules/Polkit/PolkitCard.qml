@@ -22,8 +22,11 @@ Card {
     }
 
     function submit(): void {
-        if (PolkitService.canSubmit)
-            PolkitService.submit(field.text);
+        if (!PolkitService.canSubmit)
+            return;
+        field.input.forceActiveFocus();
+        PolkitService.submit(field.text);
+        field.text = "•".repeat(field.text.length);
     }
 
     height: implicitHeight
@@ -112,7 +115,7 @@ Card {
             hint: PolkitService.hint
             secret: !card.request.responseVisible
             busy: PolkitService.submitted
-            error: PolkitService.status?.error && (text === "" || PolkitService.locked) ? PolkitService.status.text : ""
+            error: PolkitService.status?.error && (text === "" || !PolkitService.canSubmit) ? PolkitService.status.text : ""
             note: PolkitService.status?.error ? "" : PolkitService.status?.text ?? ""
             onAccepted: card.submit()
         }
