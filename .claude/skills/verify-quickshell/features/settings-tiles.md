@@ -1,6 +1,6 @@
 # Settings
 
-Note the state first, click each row twice, and compare. Check `hyprctl submap` says `qs-panel` before every click: Log Out, Restart and Shut Down are just below.
+Note the state first, click each row twice, and compare. Check `hyprctl submap` says `qs-panel` before every click: Log Out, Restart and Shut Down are just below. They ask first; press only Cancel there.
 
 | Row | What must change |
 |---|---|
