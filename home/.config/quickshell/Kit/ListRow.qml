@@ -8,7 +8,7 @@ Item {
     property string value: ""
     property bool on: false
     property bool busy: false
-    property bool failed: false
+    property bool danger: false
     property bool plain: false
     property alias kind: text.kind
     default property alias control: end.data
@@ -61,7 +61,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: row.icon
-                color: row.failed ? Look.danger : row.on ? Look.accent : Look.quiet
+                color: row.danger ? Look.danger : row.on ? Look.accent : Look.quiet
 
                 SequentialAnimation on opacity {
                     running: row.busy
@@ -103,6 +103,7 @@ Item {
                     visible: text !== ""
                     kind: "value"
                     text: row.value
+                    color: row.danger ? Look.danger : Look.quiet
                 }
             }
         }

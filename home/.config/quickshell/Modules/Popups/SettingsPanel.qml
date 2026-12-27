@@ -28,7 +28,9 @@ Column {
     spacing: Look.group
 
     component Setting: ListRow {
-        width: (grid.width - grid.columnSpacing) / 2
+        property bool wide: false
+
+        width: (grid.width - grid.columnSpacing) / 2 + (wide ? 1 : -1) * Look.gap * 1.5
         value: on ? "on" : "off"
     }
 
@@ -37,6 +39,7 @@ Column {
         property bool charging: false
 
         plain: true
+        danger: !charging && percent <= 10
         value: (charging ? "charging  " : "") + percent + "%"
     }
 
@@ -50,11 +53,12 @@ Column {
 
         width: parent.width
         columns: 2
-        columnSpacing: Look.gap * 3
+        columnSpacing: Look.gap * 2
 
         Setting {
             icon: PhosphorIcons.moon
             label: "Focus"
+            wide: true
             on: SettingsService.doNotDisturb
             onTapped: SettingsService.doNotDisturb = !SettingsService.doNotDisturb
         }
@@ -69,6 +73,7 @@ Column {
         Setting {
             icon: PhosphorIcons.lockSimple
             label: "Idle lock"
+            wide: true
             on: IdleService.active
             onTapped: IdleService.toggle()
         }
@@ -83,9 +88,11 @@ Column {
         Setting {
             icon: LightingService.failed ? PhosphorIcons.warningCircle : PhosphorIcons.lightbulb
             label: "Case lights"
+            wide: true
             on: LightingService.shownOn
             busy: LightingService.busy
-            failed: LightingService.failed
+            danger: LightingService.failed
+            value: LightingService.failed ? "failed" : on ? "on" : "off"
             onTapped: LightingService.toggle()
         }
 
