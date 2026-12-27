@@ -2,31 +2,22 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
 import qs.Constants
+import qs.Services
 
 Item {
     id: root
 
     required property var trayItem
     readonly property string source: trayItem?.icon ?? ""
-    readonly property var replacement: replacements.find(entry => (trayItem?.id ?? "").toLowerCase().includes(entry.app)) ?? null
-    readonly property var replacements: [
-        {
-            "app": "discord",
-            "glyph": PhosphorIcons.discordLogo,
-            "unreadDot": true
-        },
-        {
-            "app": "cider",
-            "glyph": PhosphorIcons.playCircle
-        }
-    ]
+    readonly property var app: TrayApps.find(trayItem)
+    readonly property string glyph: PhosphorIcons[app?.icon] ?? ""
 
     implicitWidth: Theme.icon.sm
     implicitHeight: Theme.icon.sm
 
     IconImage {
         anchors.fill: parent
-        visible: !root.replacement && status === Image.Ready
+        visible: !root.glyph && status === Image.Ready
         source: root.source
         mipmap: true
         layer.enabled: true
@@ -38,8 +29,8 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        visible: root.replacement !== null
-        text: root.replacement?.glyph ?? ""
+        visible: root.glyph !== ""
+        text: root.glyph
         color: Theme.text.secondary
         font.family: Theme.font.iconFill
         font.pixelSize: Theme.type.title.size
@@ -49,7 +40,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: -Theme.space.xxs
-        active: root.replacement?.unreadDot ?? false
+        active: root.glyph !== "" && root.app.unreadDot === true
         sourceComponent: DiscordUnreadDot {
             source: root.source
         }
