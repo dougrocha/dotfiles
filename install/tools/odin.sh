@@ -88,7 +88,6 @@ fi
 build_and_install ols https://github.com/DanielGavin/ols.git master \
     "./build.sh && ./odinfmt.sh" ols odinfmt
 
-# ols looks for this folder next to its binary, to complete builtin types and procedures.
 ln -sfn "$BUILD_DIR/ols/builtin" "$HOME/.local/bin/builtin"
 
 build_and_install odin-tags https://github.com/GoNZooo/odin-tags.git main \

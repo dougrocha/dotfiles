@@ -33,7 +33,6 @@ brew "premake"
 # Neovim build dependencies
 brew "gettext"
 brew "ninja"
-# Neovim needs Zig 0.17.
 brew "zig"
 
 # Language servers and formatters
