@@ -18,8 +18,8 @@ echo "════════════════════════�
 echo ""
 
 if [[ ! -x "$OPENRGB_BIN" ]]; then
-    echo "✗ Error: patched OpenRGB binary not found/executable at $OPENRGB_BIN"
-    echo "  Build it first (see Lian Li Uni Hub SL color fix)."
+    echo "✗ Error: OpenRGB binary not found/executable at $OPENRGB_BIN"
+    echo "  Build it first: install/system/build-openrgb.sh"
     exit 1
 fi
 
