@@ -15,6 +15,7 @@ cd "$OPENRGB_DIR"
 commit=$(git rev-parse HEAD)
 
 if needs_build openrgb "$commit" "$OPENRGB_DIR/openrgb"; then
+    git clean -xfdq
     qmake6 OpenRGB.pro
     make -j"$(nproc)"
     mark_built openrgb "$commit"
