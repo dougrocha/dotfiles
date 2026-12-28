@@ -125,6 +125,8 @@ llvm
 # Odin needs LLVM 17-22. Unversioned llvm is 23.
 llvm22
 ninja
+# Neovim needs Zig 0.17.
+zig
 bear
 gdb
 premake

@@ -81,10 +81,15 @@ build_stb() {
     "$odin_root/vendor/stb/src/build_stb.sh" unix
 }
 
-build_stb
+if is_linux; then
+    build_stb
+fi
 
 build_and_install ols https://github.com/DanielGavin/ols.git master \
     "./build.sh && ./odinfmt.sh" ols odinfmt
+
+# ols looks for this folder next to its binary, to complete builtin types and procedures.
+ln -sfn "$BUILD_DIR/ols/builtin" "$HOME/.local/bin/builtin"
 
 build_and_install odin-tags https://github.com/GoNZooo/odin-tags.git main \
     "odin build tags -o:speed -out:bin/odin-tags" bin/odin-tags
