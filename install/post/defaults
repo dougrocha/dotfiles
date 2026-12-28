@@ -26,7 +26,7 @@ set_default() {
 
 : "${XDG_DATA_DIRS:=/usr/local/share:/usr/share}"
 
-xdg-settings set default-web-browser chromium.desktop
+env -u BROWSER xdg-settings set default-web-browser chromium.desktop
 set_default chromium.desktop \
     text/html \
     x-scheme-handler/http \
