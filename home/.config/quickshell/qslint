@@ -18,6 +18,9 @@ if [[ ${1:-} == --all ]]; then
   mapfile -t files < <(find . -name '*.qml' -printf '%P\n' | sort)
 elif (($#)); then
   files=("${@#home/.config/quickshell/}")
+  for f in "${files[@]}"; do
+    [[ -f $f ]] || { echo "qslint: no such file: $f (paths start at home/.config/quickshell)" >&2; exit 1; }
+  done
 else
   mapfile -t files < <({ git diff --name-only --relative HEAD -- '*.qml'; git ls-files --others --exclude-standard -- '*.qml'; } | sort -u)
 fi

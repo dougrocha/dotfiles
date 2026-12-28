@@ -144,7 +144,8 @@ cmd_at() {
 }
 
 cmd_click() {
-  [[ $# -eq 2 ]] && cmd_at "$1" "$2"
+  [[ $# -eq 0 || $# -eq 2 ]] || die "a click takes no position or two numbers: x y"
+  [[ $# -eq 0 ]] || cmd_at "$1" "$2"
   yd click "${BUTTON:-0xC0}"
 }
 
@@ -243,7 +244,7 @@ cmd_cleanup() {
     rm -f "$dir/.notifications"
   fi
   if [[ -f $dir/.captures ]]; then
-    sort -u "$dir/.captures" | xargs -r rm -f
+    sort -u "$dir/.captures" | xargs -r -d '\n' rm -f --
     echo "deleted $(sort -u "$dir/.captures" | wc -l) test captures, evidence kept in $dir"
     rm -f "$dir/.captures"
   fi
