@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Widgets
 import qs.Constants
@@ -10,6 +12,7 @@ Column {
 
     readonly property var player: MprisService.musicPlayer
     readonly property real duration: player?.lengthSupported ? player.length : 0
+    property bool choosing: false
     readonly property var app: player ? AudioService.groupForApp([player.desktopEntry, player.identity]) : null
 
     spacing: Look.group
@@ -156,6 +159,36 @@ Column {
             muted: panel.app ? AudioService.getGroupMuted(panel.app) : false
             onMuteToggled: AudioService.toggleGroupMute(panel.app)
             onMoved: value => AudioService.setGroupVolume(panel.app, value)
+        }
+
+        ListRow {
+            readonly property var output: panel.app ? AudioService.getGroupTarget(panel.app) ?? AudioService.sink : null
+
+            visible: panel.app !== null
+            icon: AudioService.deviceIcon(output)
+            label: AudioService.shortLabel(output)
+            onTapped: panel.choosing = !panel.choosing
+
+            Icon {
+                text: panel.choosing ? PhosphorIcons.caretDown : PhosphorIcons.caretRight
+                color: Look.quiet
+            }
+        }
+
+        Loader {
+            width: parent.width
+            active: panel.choosing && panel.app !== null
+            visible: active
+            sourceComponent: Item {
+                implicitHeight: list.implicitHeight
+
+                OutputChoices {
+                    id: list
+
+                    app: panel.app
+                    onChosen: panel.choosing = false
+                }
+            }
         }
     }
 }

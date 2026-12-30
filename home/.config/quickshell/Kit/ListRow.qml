@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Constants
 
 Item {
     id: row
@@ -7,6 +8,7 @@ Item {
     property string label: ""
     property string value: ""
     property bool on: false
+    property bool ticked: false
     property bool busy: false
     property bool danger: false
     property bool plain: false
@@ -104,6 +106,13 @@ Item {
                     kind: "value"
                     text: row.value
                     color: row.danger ? Look.danger : Look.quiet
+                }
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: row.ticked
+                    text: PhosphorIcons.check
+                    color: Look.accent
                 }
             }
         }

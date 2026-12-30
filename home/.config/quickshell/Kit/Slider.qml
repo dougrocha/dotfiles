@@ -8,6 +8,7 @@ Item {
     required property string number
     property bool holding: false
     property bool muted: false
+    property bool briefNumber: false
     readonly property alias position: control.value
 
     signal moved(real value)
@@ -79,5 +80,12 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         kind: "value"
         text: slider.number
+        opacity: !slider.briefNumber || control.hovered || control.pressed || control.activeFocus ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Look.fade
+            }
+        }
     }
 }

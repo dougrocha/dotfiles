@@ -221,6 +221,8 @@ Singleton {
 
         if (name.includes("bluez") || desc.includes("headset") || desc.includes("headphone"))
             return PhosphorIcons.headphones;
+        if (name.startsWith("airplay"))
+            return PhosphorIcons.speakerHifi;
         if (name.includes("hdmi") || desc.includes("hdmi"))
             return PhosphorIcons.monitor;
         if (/webcam|camera/.test(desc))

@@ -19,8 +19,8 @@ Singleton {
     readonly property int volumeOsdWidth: 260
     readonly property int volumeOsdMargin: 67
     readonly property int volumeOsdNumber: 48
-    readonly property int number: 56
-    readonly property int appSlider: 200
+    readonly property int number: 40
+    readonly property int appSlider: 184
     readonly property int cover: 56
     readonly property int elapsed: 40
     readonly property int seekHeight: 20

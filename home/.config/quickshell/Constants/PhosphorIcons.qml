@@ -46,6 +46,7 @@ Singleton {
     readonly property string speakerLow: String.fromCodePoint(0xE44C)
     readonly property string speakerNone: String.fromCodePoint(0xE44E)
     readonly property string speakerSlash: String.fromCodePoint(0xE45A)
+    readonly property string speakerHifi: String.fromCodePoint(0xEA08)
     readonly property string bluetooth: String.fromCodePoint(0xE0DA)
     readonly property string bluetoothConnected: String.fromCodePoint(0xE0DC)
     readonly property string bluetoothSlash: String.fromCodePoint(0xE0DE)

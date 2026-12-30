@@ -25,7 +25,8 @@ Row {
         width: parent.width - mute.width - Look.gap
         value: volumeRow.volume
         muted: volumeRow.muted
-        number: muted ? "muted" : Math.round(value * 100) + "%"
+        briefNumber: true
+        number: Math.round(value * 100) + "%"
         onMoved: value => volumeRow.moved(value)
     }
 }
