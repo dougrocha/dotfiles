@@ -6,6 +6,7 @@ Item {
     id: root
 
     property string label: ""
+    property color labelColor: Theme.text.primary
     property bool open: false
     property bool clickable: true
     property real maxWidth: Infinity
@@ -41,10 +42,16 @@ Item {
             textFormat: Text.PlainText
             maximumLineCount: 1
             elide: Text.ElideRight
-            color: Theme.text.primary
+            color: root.labelColor
             font.family: Theme.font.mono
             font.pixelSize: Theme.type.mono.size
             font.weight: Theme.type.mono.weight
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theme.motion.fast
+                }
+            }
         }
     }
 
