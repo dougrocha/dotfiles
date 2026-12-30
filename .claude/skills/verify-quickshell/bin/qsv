@@ -3,13 +3,14 @@
 set -uo pipefail
 
 unset LD_LIBRARY_PATH
-export YDOTOOL_SOCKET="${YDOTOOL_SOCKET:-/tmp/.ydotool_socket}"
 CAPTURE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 EVIDENCE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/verify-quickshell"
 RUN_FILE="$EVIDENCE_ROOT/.current-run"
 
 # An agent's shell may not have the desktop's variables.
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export YDOTOOL_SOCKET="$XDG_RUNTIME_DIR/qsv-ydotool.socket"
+INPUT_UNIT=qsv-ydotoold
 if [[ -z ${WAYLAND_DISPLAY:-} || -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   read -r HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY < <(hyprctl instances -j 2>/dev/null | jq -r '.[0] | "\(.instance) \(.wl_socket)"')
   export HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY
@@ -24,7 +25,27 @@ declare -A KEYCODE=(
 
 die() { echo "qsv: $*" >&2; exit 1; }
 
+input_on() { systemctl --user is-active --quiet "$INPUT_UNIT"; }
+
+input_start() {
+  input_on && return
+  rm -f "$YDOTOOL_SOCKET"
+  systemd-run --user --quiet --collect --unit="$INPUT_UNIT" --property=RuntimeMaxSec=10min \
+    ydotoold --socket-path="$YDOTOOL_SOCKET" --socket-perm=0600 || die "ydotoold did not start"
+  for _ in {1..20}; do
+    [[ -S $YDOTOOL_SOCKET ]] && break
+    sleep 0.1
+  done
+  sleep 0.5 # Hyprland drops input from a device it has not picked up yet
+}
+
+input_stop() {
+  ! input_on || systemctl --user stop "$INPUT_UNIT" || die "ydotoold is still on; run: systemctl --user stop $INPUT_UNIT"
+  rm -f "$YDOTOOL_SOCKET"
+}
+
 yd() {
+  input_start
   ydotool "$@" >/dev/null 2>&1 || die "ydotool $1 failed; ydotoold is not accepting input, run: qsv doctor"
 }
 
@@ -40,7 +61,8 @@ qsv doctor                   read-only health check of quickshell, Hyprland and 
 qsv log                      after an edit: wait for the reload quickshell does by itself, then print its problems;
                              exit 0 when clean. A failed reload keeps the old build on the screen
 qsv open|hide <target>       open or close a panel over IPC and wait for its animation; setup only, not proof
-qsv key <k1+k2+...>          press a chord through ydotool, e.g. super+ctrl+s, esc, enter
+qsv key <k1+k2+...>          press a chord through ydotool, e.g. super+ctrl+s, esc, enter. The first key or click
+                             turns ydotoold on, without sudo; cleanup turns it off, or 10 minutes do
 qsv at <x> <y>               put the pointer at global x,y and send one motion event
 qsv click [x y]              left click, optionally after qsv at
 qsv rclick <x> <y>           the same with the right button
@@ -54,7 +76,7 @@ qsv mark                     remember the newest file in ~/Pictures/Screenshots
 qsv captured <name>          copy captures newer than the mark into the run dir, print size and source name
 qsv notify <notify-send args> send a test notification and record its id for cleanup
 qsv reset                    hide every IPC target with hide(), release held keys and buttons
-qsv cleanup                  reset, close recorded notifications, delete this run's captures
+qsv cleanup                  reset, turn fake input off, close recorded notifications, delete this run's captures
 EOF
 }
 
@@ -75,7 +97,7 @@ cmd_doctor() {
   check "Hyprland answers" 'hyprctl monitors -j | jq -e "length > 0"' "not in a Hyprland session"
   check "the screen is not locked" '! systemctl --user is-active --quiet screen-lock' "every shot shows the lock screen; ask the user to unlock it"
   check "every monitor is on" 'hyprctl monitors -j | jq -e "all(.dpmsStatus)"' "a sleeping monitor can't be captured; ask the user to wake it"
-  check "ydotoold accepts input" 'ydotool mousemove -x 0 -y 0' "sudo rm -f $YDOTOOL_SOCKET; sudo -b ydotoold --socket-path=$YDOTOOL_SOCKET --socket-own=$(id -u):$(id -g)"
+  check "ydotoold can run without sudo" 'command -v ydotoold && [[ -w /dev/uinput ]]' "log out and in again; if it stays, paru -S ydotool"
   check "grim, magick, jq, wtype installed" 'command -v grim && command -v magick && command -v jq && command -v wtype' "paru -S grim imagemagick jq wtype"
   hyprctl monitors -j | jq -r '.[] | "info  monitor \(.name) at \(.x),\(.y) \(.width)x\(.height) scale \(.scale) special=\(.specialWorkspace.name)"'
   echo "info  cursor $(hyprctl cursorpos)"
@@ -225,13 +247,16 @@ cmd_reset() {
   done
   hyprctl clients -j | jq -e 'any(.title == "Screenshot Markup")' >/dev/null &&
     echo "qsv: the screenshot editor is open and may hold the user's marks; if this run opened it: qs ipc call screenshot-editor close" >&2
-  yd key 125:0 29:0 42:0 56:0
-  yd click 0x80
+  if input_on; then
+    yd key 125:0 29:0 42:0 56:0
+    yd click 0x80
+  fi
   sleep 0.3
 }
 
 cmd_cleanup() {
   (cmd_reset) || echo "qsv: reset could not release input; cleanup continues" >&2
+  input_stop
   local dir
   dir=$(run_dir) || exit 1
   if [[ -f $dir/.notifications ]]; then
