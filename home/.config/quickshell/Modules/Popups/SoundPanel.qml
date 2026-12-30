@@ -11,35 +11,6 @@ Column {
 
     spacing: Look.group
 
-    component VolumeRow: Row {
-        id: volumeRow
-
-        required property string icon
-        required property real volume
-        required property bool muted
-
-        signal muteToggled
-        signal moved(real value)
-
-        width: parent.width
-        spacing: Look.gap
-
-        Symbol {
-            id: mute
-
-            text: volumeRow.icon
-            onTapped: volumeRow.muteToggled()
-        }
-
-        Slider {
-            width: parent.width - mute.width - Look.gap
-            value: volumeRow.volume
-            muted: volumeRow.muted
-            number: muted ? "muted" : Math.round(value * 100) + "%"
-            onMoved: value => volumeRow.moved(value)
-        }
-    }
-
     Label {
         kind: "title"
         text: "Sound"
@@ -62,13 +33,28 @@ Column {
                 objectProp: "id"
             }
 
-            delegate: ListRow {
+            delegate: Column {
+                id: output
+
                 required property var modelData
 
-                icon: AudioService.deviceIcon(modelData)
-                label: AudioService.shortLabel(modelData)
-                on: modelData.id === AudioService.sink?.id
-                onTapped: AudioService.setAudioSink(modelData)
+                width: parent.width
+
+                ListRow {
+                    icon: AudioService.deviceIcon(output.modelData)
+                    label: AudioService.shortLabel(output.modelData)
+                    on: output.modelData.id === AudioService.sink?.id
+                    onTapped: AudioService.setAudioSink(output.modelData)
+                }
+
+                VolumeRow {
+                    visible: AudioService.playsBesideDefault(output.modelData)
+                    icon: AudioService.speakerGlyph(volume, muted)
+                    volume: AudioService.getStreamVolume(output.modelData)
+                    muted: AudioService.getStreamMuted(output.modelData)
+                    onMuteToggled: AudioService.toggleNodeMute(output.modelData)
+                    onMoved: value => AudioService.setStreamVolume(output.modelData, value, 1)
+                }
             }
         }
     }
@@ -111,21 +97,45 @@ Column {
                 objectProp: "key"
             }
 
-            delegate: ListRow {
+            delegate: Column {
                 id: app
 
                 required property var modelData
+                property bool choosing: false
+                readonly property var target: AudioService.getGroupTarget(modelData)
 
-                plain: true
-                icon: PhosphorIcons.appWindow
-                label: modelData.name
+                width: parent.width
 
-                Slider {
-                    width: Look.appSlider
-                    value: AudioService.getGroupVolume(app.modelData)
-                    muted: AudioService.getGroupMuted(app.modelData)
-                    number: muted ? "muted" : Math.round(value * 100) + "%"
-                    onMoved: value => AudioService.setGroupVolume(app.modelData, value)
+                ListRow {
+                    plain: true
+                    icon: PhosphorIcons.appWindow
+                    label: app.modelData.name
+
+                    Slider {
+                        width: Look.appSlider
+                        value: AudioService.getGroupVolume(app.modelData)
+                        muted: AudioService.getGroupMuted(app.modelData)
+                        number: muted ? "muted" : Math.round(value * 100) + "%"
+                        onMoved: value => AudioService.setGroupVolume(app.modelData, value)
+                    }
+
+                    Symbol {
+                        text: app.choosing ? PhosphorIcons.caretDown : PhosphorIcons.caretRight
+                        onTapped: app.choosing = !app.choosing
+                    }
+                }
+
+                Repeater {
+                    model: app.choosing ? [null, ...AudioService.visibleSinks] : []
+
+                    delegate: ListRow {
+                        required property var modelData
+
+                        icon: modelData ? AudioService.deviceIcon(modelData) : PhosphorIcons.circle
+                        label: modelData ? AudioService.shortLabel(modelData) : "Default output"
+                        on: modelData?.id === app.target?.id
+                        onTapped: AudioService.setGroupTarget(app.modelData, modelData)
+                    }
                 }
             }
         }

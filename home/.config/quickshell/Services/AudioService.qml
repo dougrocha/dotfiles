@@ -82,6 +82,59 @@ Singleton {
         }
     }
 
+    function toggleNodeMute(node) {
+        if (node?.ready && node?.audio)
+            node.audio.muted = !node.audio.muted;
+    }
+
+    readonly property var playingSinkIds: Pipewire.linkGroups.values.reduce((acc, group) => {
+        const from = group.source;
+        const to = group.target;
+        if (from && to && from.isStream && to.isSink && !to.isStream && acc.indexOf(to.id) === -1)
+            acc.push(to.id);
+        return acc;
+    }, [])
+
+    function playsBesideDefault(node) {
+        return !!node && node.id !== sink?.id && playingSinkIds.indexOf(node.id) !== -1;
+    }
+
+    property var pins: ({})
+
+    function readPin(line) {
+        const match = line.match(/^(update|remove): id:(\d+) (?:all keys|key:'target\.object'(?: value:'(-?\d+)')?)/);
+        if (!match)
+            return;
+        if (match[1] === "update" && match[3] !== "-1")
+            pins[match[2]] = match[3];
+        else
+            delete pins[match[2]];
+        pinsChanged();
+    }
+
+    Process {
+        command: ["pw-metadata", "-m"]
+        running: true
+        stdout: SplitParser {
+            onRead: line => root.readPin(line)
+        }
+    }
+
+    function getGroupTarget(group) {
+        const serial = pins[group.streams[0]?.id];
+        if (serial === undefined)
+            return null;
+        return sinks.find(node => node.properties?.["object.serial"] === serial) ?? null;
+    }
+
+    function setGroupTarget(group, target) {
+        const serial = target?.properties?.["object.serial"] ?? "";
+        if (target && serial === "")
+            return;
+        const script = 'serial=$1; shift; for id; do if [ -n "$serial" ]; then pw-metadata "$id" target.object "$serial" Spa:Id; else pw-metadata -d "$id" target.node; pw-metadata -d "$id" target.object; fi; done';
+        Quickshell.execDetached(["sh", "-c", script, "sh", serial, ...group.streams.map(stream => String(stream.id))]);
+    }
+
     function isHidden(node) {
         if (!node || !node.name)
             return false;
