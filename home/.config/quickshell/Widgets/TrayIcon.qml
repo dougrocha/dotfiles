@@ -23,7 +23,7 @@ Item {
         layer.enabled: true
         layer.effect: MultiEffect {
             colorization: 1
-            colorizationColor: Theme.text.secondary
+            colorizationColor: Theme.text.primary
         }
     }
 
@@ -31,7 +31,7 @@ Item {
         anchors.centerIn: parent
         visible: root.glyph !== ""
         text: root.glyph
-        color: Theme.text.secondary
+        color: Theme.text.primary
         font.family: Theme.font.iconFill
         font.pixelSize: Theme.type.title.size
     }
