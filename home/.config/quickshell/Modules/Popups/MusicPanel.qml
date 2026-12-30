@@ -10,6 +10,7 @@ Column {
 
     readonly property var player: MprisService.musicPlayer
     readonly property real duration: player?.lengthSupported ? player.length : 0
+    readonly property var app: player ? AudioService.groupForApp([player.desktopEntry, player.identity]) : null
 
     spacing: Look.group
 
@@ -146,6 +147,15 @@ Column {
                 text: PhosphorIcons.skipForward
                 onTapped: MediaControlService.next()
             }
+        }
+
+        VolumeRow {
+            visible: panel.app !== null
+            icon: AudioService.speakerGlyph(volume, muted)
+            volume: panel.app ? AudioService.getGroupVolume(panel.app) : 0
+            muted: panel.app ? AudioService.getGroupMuted(panel.app) : false
+            onMuteToggled: AudioService.toggleGroupMute(panel.app)
+            onMoved: value => AudioService.setGroupVolume(panel.app, value)
         }
     }
 }

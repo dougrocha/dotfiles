@@ -334,6 +334,20 @@ Singleton {
             setStreamVolume(stream, newVolume);
     }
 
+    function toggleGroupMute(group) {
+        const muted = !getGroupMuted(group);
+        for (const stream of group.streams) {
+            if (stream?.ready && stream?.audio)
+                stream.audio.muted = muted;
+        }
+    }
+
+    function groupForApp(names) {
+        const wanted = names.filter(name => !!name).map(name => name.toLowerCase());
+        const matches = name => !!name && wanted.indexOf(name.toLowerCase()) !== -1;
+        return streamGroups.find(group => matches(group.name) || group.streams.some(stream => matches(getStreamAppId(stream)) || matches(stream.properties?.["application.name"]))) ?? null;
+    }
+
     Connections {
         target: DesktopEntries.applications
         function onValuesChanged() {
