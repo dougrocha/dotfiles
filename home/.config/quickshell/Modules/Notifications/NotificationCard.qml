@@ -177,7 +177,7 @@ Card {
             width: parent.width
             visible: text !== ""
             text: NotificationFormat.styledBody(card.modelData?.body ?? "", Look.accent)
-            textFormat: Text.AutoText
+            textFormat: Text.StyledText
             color: Look.quiet
             wrapMode: Text.Wrap
             maximumLineCount: 3
